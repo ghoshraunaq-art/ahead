@@ -1,10 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_current_user
 from app.db.dependencies import get_db
 from app.models.event import Event
 from app.models.reminder import Reminder
 from app.models.task import Task
+from app.models.user import User
 from app.schemas.context_intelligence import ContextIntelligenceResponse
 from app.services.context_intelligence import (
     get_event_context,
@@ -19,11 +21,6 @@ router = APIRouter(
 )
 
 
-# Temporary development user.
-# This will be replaced by real authentication later.
-DEVELOPMENT_USER_ID = 1
-
-
 @router.get(
     "/tasks/{task_id}/context",
     response_model=ContextIntelligenceResponse,
@@ -31,12 +28,13 @@ DEVELOPMENT_USER_ID = 1
 def get_task_intelligence(
     task_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     task = (
         db.query(Task)
         .filter(
             Task.id == task_id,
-            Task.user_id == DEVELOPMENT_USER_ID,
+            Task.user_id == current_user.id,
         )
         .first()
     )
@@ -76,12 +74,13 @@ def get_task_intelligence(
 def get_event_intelligence(
     event_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     event = (
         db.query(Event)
         .filter(
             Event.id == event_id,
-            Event.user_id == DEVELOPMENT_USER_ID,
+            Event.user_id == current_user.id,
         )
         .first()
     )
@@ -121,12 +120,13 @@ def get_event_intelligence(
 def get_reminder_intelligence(
     reminder_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     reminder = (
         db.query(Reminder)
         .filter(
             Reminder.id == reminder_id,
-            Reminder.user_id == DEVELOPMENT_USER_ID,
+            Reminder.user_id == current_user.id,
         )
         .first()
     )

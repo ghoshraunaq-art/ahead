@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_current_user
 from app.db.dependencies import get_db
+from app.models.user import User
 from app.schemas.recommendation import RecommendationResponse
 from app.services.recommendations import generate_recommendations
 
@@ -11,26 +13,23 @@ router = APIRouter(
     tags=["intelligence"],
 )
 
-# Temporary development identity, consistent with existing endpoints.
-DEVELOPMENT_USER_ID = 1
-
-
 @router.get(
     "/recommendations",
     response_model=RecommendationResponse,
 )
 def get_recommendations(
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ) -> RecommendationResponse:
     try:
         return generate_recommendations(
             db=db,
-            user_id=DEVELOPMENT_USER_ID,
+            user_id=current_user.id,
         )
     except LookupError as exc:
         raise HTTPException(
             status_code=404,
-            detail="Development user not found",
+            detail="User not found",
         ) from exc
     except ValueError as exc:
         raise HTTPException(

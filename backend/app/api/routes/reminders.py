@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_current_user
 from app.db.dependencies import get_db
 from app.models.reminder import Reminder
+from app.models.user import User
 from app.schemas.reminder import (
     ReminderCreate,
     ReminderResponse,
@@ -15,18 +17,14 @@ router = APIRouter(
 )
 
 
-# Temporary development user.
-# This will be replaced by real authentication later.
-DEVELOPMENT_USER_ID = 1
-
-
 @router.post("/", response_model=ReminderResponse)
 def create_reminder(
     reminder_data: ReminderCreate,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     reminder = Reminder(
-        user_id=DEVELOPMENT_USER_ID,
+        user_id=current_user.id,
         title=reminder_data.title,
         message=reminder_data.message,
         remind_at=reminder_data.remind_at,
@@ -43,10 +41,11 @@ def create_reminder(
 @router.get("/", response_model=list[ReminderResponse])
 def get_reminders(
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     return (
         db.query(Reminder)
-        .filter(Reminder.user_id == DEVELOPMENT_USER_ID)
+        .filter(Reminder.user_id == current_user.id)
         .order_by(Reminder.remind_at)
         .all()
     )
@@ -56,12 +55,13 @@ def get_reminders(
 def get_reminder(
     reminder_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     reminder = (
         db.query(Reminder)
         .filter(
             Reminder.id == reminder_id,
-            Reminder.user_id == DEVELOPMENT_USER_ID,
+            Reminder.user_id == current_user.id,
         )
         .first()
     )
@@ -80,12 +80,13 @@ def update_reminder(
     reminder_id: int,
     reminder_data: ReminderUpdate,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     reminder = (
         db.query(Reminder)
         .filter(
             Reminder.id == reminder_id,
-            Reminder.user_id == DEVELOPMENT_USER_ID,
+            Reminder.user_id == current_user.id,
         )
         .first()
     )
@@ -113,12 +114,13 @@ def update_reminder(
 def delete_reminder(
     reminder_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     reminder = (
         db.query(Reminder)
         .filter(
             Reminder.id == reminder_id,
-            Reminder.user_id == DEVELOPMENT_USER_ID,
+            Reminder.user_id == current_user.id,
         )
         .first()
     )

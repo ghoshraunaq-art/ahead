@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_current_user
 from app.db.dependencies import get_db
 from app.models.context import ContextItem
 from app.models.context_links import (
@@ -11,17 +12,13 @@ from app.models.context_links import (
 from app.models.event import Event
 from app.models.reminder import Reminder
 from app.models.task import Task
+from app.models.user import User
 from app.schemas.context import ContextResponse
 
 
 router = APIRouter(
     tags=["context-links"],
 )
-
-
-# Temporary development user.
-# This will be replaced by real authentication later.
-DEVELOPMENT_USER_ID = 1
 
 
 @router.post(
@@ -32,12 +29,13 @@ def attach_context_to_task(
     task_id: int,
     context_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     task = (
         db.query(Task)
         .filter(
             Task.id == task_id,
-            Task.user_id == DEVELOPMENT_USER_ID,
+            Task.user_id == current_user.id,
         )
         .first()
     )
@@ -52,7 +50,7 @@ def attach_context_to_task(
         db.query(ContextItem)
         .filter(
             ContextItem.id == context_id,
-            ContextItem.user_id == DEVELOPMENT_USER_ID,
+            ContextItem.user_id == current_user.id,
         )
         .first()
     )
@@ -96,12 +94,13 @@ def attach_context_to_task(
 def get_task_context(
     task_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     task = (
         db.query(Task)
         .filter(
             Task.id == task_id,
-            Task.user_id == DEVELOPMENT_USER_ID,
+            Task.user_id == current_user.id,
         )
         .first()
     )
@@ -120,7 +119,7 @@ def get_task_context(
         )
         .filter(
             TaskContext.task_id == task_id,
-            ContextItem.user_id == DEVELOPMENT_USER_ID,
+            ContextItem.user_id == current_user.id,
         )
         .order_by(ContextItem.created_at.desc())
         .all()
@@ -134,12 +133,13 @@ def detach_context_from_task(
     task_id: int,
     context_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     task = (
         db.query(Task)
         .filter(
             Task.id == task_id,
-            Task.user_id == DEVELOPMENT_USER_ID,
+            Task.user_id == current_user.id,
         )
         .first()
     )
@@ -148,6 +148,21 @@ def detach_context_from_task(
         raise HTTPException(
             status_code=404,
             detail="Task not found",
+        )
+
+    context_item = (
+        db.query(ContextItem)
+        .filter(
+            ContextItem.id == context_id,
+            ContextItem.user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if context_item is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Context item not found",
         )
 
     link = (
@@ -181,12 +196,13 @@ def attach_context_to_event(
     event_id: int,
     context_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     event = (
         db.query(Event)
         .filter(
             Event.id == event_id,
-            Event.user_id == DEVELOPMENT_USER_ID,
+            Event.user_id == current_user.id,
         )
         .first()
     )
@@ -201,7 +217,7 @@ def attach_context_to_event(
         db.query(ContextItem)
         .filter(
             ContextItem.id == context_id,
-            ContextItem.user_id == DEVELOPMENT_USER_ID,
+            ContextItem.user_id == current_user.id,
         )
         .first()
     )
@@ -245,12 +261,13 @@ def attach_context_to_event(
 def get_event_context(
     event_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     event = (
         db.query(Event)
         .filter(
             Event.id == event_id,
-            Event.user_id == DEVELOPMENT_USER_ID,
+            Event.user_id == current_user.id,
         )
         .first()
     )
@@ -269,7 +286,7 @@ def get_event_context(
         )
         .filter(
             EventContext.event_id == event_id,
-            ContextItem.user_id == DEVELOPMENT_USER_ID,
+            ContextItem.user_id == current_user.id,
         )
         .order_by(ContextItem.created_at.desc())
         .all()
@@ -283,12 +300,13 @@ def detach_context_from_event(
     event_id: int,
     context_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     event = (
         db.query(Event)
         .filter(
             Event.id == event_id,
-            Event.user_id == DEVELOPMENT_USER_ID,
+            Event.user_id == current_user.id,
         )
         .first()
     )
@@ -297,6 +315,21 @@ def detach_context_from_event(
         raise HTTPException(
             status_code=404,
             detail="Event not found",
+        )
+
+    context_item = (
+        db.query(ContextItem)
+        .filter(
+            ContextItem.id == context_id,
+            ContextItem.user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if context_item is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Context item not found",
         )
 
     link = (
@@ -330,12 +363,13 @@ def attach_context_to_reminder(
     reminder_id: int,
     context_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     reminder = (
         db.query(Reminder)
         .filter(
             Reminder.id == reminder_id,
-            Reminder.user_id == DEVELOPMENT_USER_ID,
+            Reminder.user_id == current_user.id,
         )
         .first()
     )
@@ -350,7 +384,7 @@ def attach_context_to_reminder(
         db.query(ContextItem)
         .filter(
             ContextItem.id == context_id,
-            ContextItem.user_id == DEVELOPMENT_USER_ID,
+            ContextItem.user_id == current_user.id,
         )
         .first()
     )
@@ -394,12 +428,13 @@ def attach_context_to_reminder(
 def get_reminder_context(
     reminder_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     reminder = (
         db.query(Reminder)
         .filter(
             Reminder.id == reminder_id,
-            Reminder.user_id == DEVELOPMENT_USER_ID,
+            Reminder.user_id == current_user.id,
         )
         .first()
     )
@@ -418,7 +453,7 @@ def get_reminder_context(
         )
         .filter(
             ReminderContext.reminder_id == reminder_id,
-            ContextItem.user_id == DEVELOPMENT_USER_ID,
+            ContextItem.user_id == current_user.id,
         )
         .order_by(ContextItem.created_at.desc())
         .all()
@@ -432,12 +467,13 @@ def detach_context_from_reminder(
     reminder_id: int,
     context_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     reminder = (
         db.query(Reminder)
         .filter(
             Reminder.id == reminder_id,
-            Reminder.user_id == DEVELOPMENT_USER_ID,
+            Reminder.user_id == current_user.id,
         )
         .first()
     )
@@ -446,6 +482,21 @@ def detach_context_from_reminder(
         raise HTTPException(
             status_code=404,
             detail="Reminder not found",
+        )
+
+    context_item = (
+        db.query(ContextItem)
+        .filter(
+            ContextItem.id == context_id,
+            ContextItem.user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if context_item is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Context item not found",
         )
 
     link = (

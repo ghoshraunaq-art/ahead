@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_current_user
 from app.db.dependencies import get_db
 from app.models.context import ContextItem
+from app.models.user import User
 from app.schemas.context import ContextCreate, ContextResponse, ContextUpdate
 
 router = APIRouter(
@@ -11,18 +13,14 @@ router = APIRouter(
 )
 
 
-# Temporary development user.
-# This will be replaced by real authentication later.
-DEVELOPMENT_USER_ID = 1
-
-
 @router.post("/", response_model=ContextResponse)
 def create_context(
     context_data: ContextCreate,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     context_item = ContextItem(
-        user_id=DEVELOPMENT_USER_ID,
+        user_id=current_user.id,
         context_type=context_data.context_type,
         title=context_data.title,
         value=context_data.value,
@@ -40,10 +38,11 @@ def create_context(
 @router.get("/", response_model=list[ContextResponse])
 def get_context(
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     return (
         db.query(ContextItem)
-        .filter(ContextItem.user_id == DEVELOPMENT_USER_ID)
+        .filter(ContextItem.user_id == current_user.id)
         .order_by(ContextItem.created_at.desc())
         .all()
     )
@@ -53,12 +52,13 @@ def get_context(
 def get_context_item(
     context_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     context_item = (
         db.query(ContextItem)
         .filter(
             ContextItem.id == context_id,
-            ContextItem.user_id == DEVELOPMENT_USER_ID,
+            ContextItem.user_id == current_user.id,
         )
         .first()
     )
@@ -77,12 +77,13 @@ def update_context(
     context_id: int,
     context_data: ContextUpdate,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     context_item = (
         db.query(ContextItem)
         .filter(
             ContextItem.id == context_id,
-            ContextItem.user_id == DEVELOPMENT_USER_ID,
+            ContextItem.user_id == current_user.id,
         )
         .first()
     )
@@ -110,12 +111,13 @@ def update_context(
 def delete_context(
     context_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     context_item = (
         db.query(ContextItem)
         .filter(
             ContextItem.id == context_id,
-            ContextItem.user_id == DEVELOPMENT_USER_ID,
+            ContextItem.user_id == current_user.id,
         )
         .first()
     )

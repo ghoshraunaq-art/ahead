@@ -1,24 +1,22 @@
 from fastapi import FastAPI
 
+from app.api.routes.auth import router as auth_router
 from app.api.routes.context import router as context_router
 from app.api.routes.context_links import router as context_links_router
 from app.api.routes.events import router as events_router
 from app.api.routes.health import router as health_router
 from app.api.routes.intelligence import router as intelligence_router
+from app.api.routes.planning import router as planning_router
+from app.api.routes.recommendations import router as recommendations_router
 from app.api.routes.reminders import router as reminders_router
 from app.api.routes.tasks import router as tasks_router
-from app.api.routes.planning import router as planning_router
-from app.api.routes.recommendations import (
-    router as recommendations_router,
-)
 from app.core.config import settings
 
 
-app = FastAPI(
-    title=settings.app_name,
-)
+app = FastAPI(title=settings.app_name)
 
 app.include_router(health_router)
+app.include_router(auth_router)
 app.include_router(tasks_router)
 app.include_router(events_router)
 app.include_router(reminders_router)

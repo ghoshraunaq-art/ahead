@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_current_user
 from app.db.dependencies import get_db
 from app.models.event import Event
+from app.models.user import User
 from app.schemas.event import EventCreate, EventResponse, EventUpdate
 
 router = APIRouter(
@@ -11,18 +13,14 @@ router = APIRouter(
 )
 
 
-# Temporary development user.
-# This will be replaced by real authentication later.
-DEVELOPMENT_USER_ID = 1
-
-
 @router.post("/", response_model=EventResponse)
 def create_event(
     event_data: EventCreate,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     event = Event(
-        user_id=DEVELOPMENT_USER_ID,
+        user_id=current_user.id,
         title=event_data.title,
         description=event_data.description,
         starts_at=event_data.starts_at,
@@ -39,10 +37,11 @@ def create_event(
 @router.get("/", response_model=list[EventResponse])
 def get_events(
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     return (
         db.query(Event)
-        .filter(Event.user_id == DEVELOPMENT_USER_ID)
+        .filter(Event.user_id == current_user.id)
         .order_by(Event.starts_at)
         .all()
     )
@@ -52,12 +51,13 @@ def get_events(
 def get_event(
     event_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     event = (
         db.query(Event)
         .filter(
             Event.id == event_id,
-            Event.user_id == DEVELOPMENT_USER_ID,
+            Event.user_id == current_user.id,
         )
         .first()
     )
@@ -76,12 +76,13 @@ def update_event(
     event_id: int,
     event_data: EventUpdate,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     event = (
         db.query(Event)
         .filter(
             Event.id == event_id,
-            Event.user_id == DEVELOPMENT_USER_ID,
+            Event.user_id == current_user.id,
         )
         .first()
     )
@@ -109,12 +110,13 @@ def update_event(
 def delete_event(
     event_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     event = (
         db.query(Event)
         .filter(
             Event.id == event_id,
-            Event.user_id == DEVELOPMENT_USER_ID,
+            Event.user_id == current_user.id,
         )
         .first()
     )
