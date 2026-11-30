@@ -8,17 +8,44 @@ from app.models.reminder import Reminder
 from app.models.task import Task
 from app.models.user import User
 from app.schemas.context_intelligence import ContextIntelligenceResponse
+from app.schemas.goal_intelligence import GoalIntelligenceResponse
 from app.services.context_intelligence import (
     get_event_context,
     get_reminder_context,
     get_task_context,
 )
+from app.services.goal_intelligence import build_goal_intelligence
 
 
 router = APIRouter(
     prefix="/intelligence",
     tags=["intelligence"],
 )
+
+
+@router.get(
+    "/goals",
+    response_model=GoalIntelligenceResponse,
+)
+def get_goal_intelligence_endpoint(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> GoalIntelligenceResponse:
+    try:
+        return build_goal_intelligence(
+            db=db,
+            user_id=current_user.id,
+        )
+    except LookupError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found",
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=str(exc),
+        ) from exc
 
 
 @router.get(
