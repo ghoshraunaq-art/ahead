@@ -18,9 +18,9 @@ from app.schemas.planning import (
     PlanningObservation,
 )
 from app.services.context_intelligence import (
-    get_event_context,
-    get_reminder_context,
-    get_task_context,
+    get_events_context,
+    get_reminders_context,
+    get_tasks_context,
 )
 
 
@@ -107,6 +107,8 @@ def build_daily_plan(
         )
     )
 
+    task_contexts = get_tasks_context(db, tasks)
+
     planned_tasks = [
         PlannedTask(
             id=task.id,
@@ -115,7 +117,7 @@ def build_daily_plan(
             status=task.status,
             priority=task.priority,
             due_at=task.due_at,
-            context=_serialize_context(get_task_context(db, task)),
+            context=_serialize_context(task_contexts.get(task.id, [])),
         )
         for task in tasks
     ]
@@ -156,6 +158,8 @@ def build_daily_plan(
         .all()
     )
 
+    event_contexts = get_events_context(db, events)
+
     planned_events = [
         PlannedEvent(
             id=event.id,
@@ -163,7 +167,7 @@ def build_daily_plan(
             description=event.description,
             starts_at=event.starts_at,
             ends_at=event.ends_at,
-            context=_serialize_context(get_event_context(db, event)),
+            context=_serialize_context(event_contexts.get(event.id, [])),
         )
         for event in events
     ]
@@ -181,6 +185,8 @@ def build_daily_plan(
         .all()
     )
 
+    reminder_contexts = get_reminders_context(db, reminders)
+
     planned_reminders = [
         PlannedReminder(
             id=reminder.id,
@@ -189,7 +195,7 @@ def build_daily_plan(
             remind_at=reminder.remind_at,
             status=reminder.status,
             context=_serialize_context(
-                get_reminder_context(db, reminder)
+                reminder_contexts.get(reminder.id, [])
             ),
         )
         for reminder in reminders

@@ -11,8 +11,8 @@ from app.schemas.recommendation import (
     RecommendationResponse,
 )
 from app.services.context_intelligence import (
-    get_event_context,
-    get_task_context,
+    get_events_context,
+    get_tasks_context,
 )
 
 
@@ -58,8 +58,10 @@ def generate_recommendations(
         .all()
     )
 
+    task_contexts = get_tasks_context(db, tasks)
+
     for task in tasks:
-        task_context = get_task_context(db, task)
+        task_context = task_contexts.get(task.id, [])
         context_ids = [item.id for item in task_context]
 
         if task.due_at is not None:
@@ -140,44 +142,49 @@ def generate_recommendations(
         .all()
     )
 
-    for event in events:
+    upcoming_events = [
+        event
+        for event in events
+        if now <= _as_utc(event.starts_at) <= upcoming_event_cutoff
+    ]
+    event_contexts = get_events_context(db, upcoming_events)
+
+    for event in upcoming_events:
         starts_at_utc = _as_utc(event.starts_at)
+        event_context = event_contexts.get(event.id, [])
+        event_constraints = [
+            item
+            for item in event_context
+            if item.context_type == "constraint"
+        ]
 
-        if now <= starts_at_utc <= upcoming_event_cutoff:
-            event_context = get_event_context(db, event)
-            event_constraints = [
-                item
-                for item in event_context
-                if item.context_type == "constraint"
-            ]
-
-            if event_constraints:
-                constraint_text = "; ".join(
-                    f"{item.title}: {item.value}"
-                    for item in event_constraints
-                )
-                message = (
-                    f'"{event.title}" starts within two hours. '
-                    f"Prepare for it and account for these constraints: "
-                    f"{constraint_text}"
-                )
-            else:
-                message = (
-                    f'"{event.title}" starts within two hours. '
-                    "Review its details and prepare before it begins."
-                )
-
-            recommendations.append(
-                Recommendation(
-                    code="upcoming_event",
-                    title="Prepare for an upcoming event",
-                    message=message,
-                    priority="normal",
-                    entity_type="event",
-                    entity_id=event.id,
-                    context_ids=[item.id for item in event_context],
-                )
+        if event_constraints:
+            constraint_text = "; ".join(
+                f"{item.title}: {item.value}"
+                for item in event_constraints
             )
+            message = (
+                f'"{event.title}" starts within two hours. '
+                f"Prepare for it and account for these constraints: "
+                f"{constraint_text}"
+            )
+        else:
+            message = (
+                f'"{event.title}" starts within two hours. '
+                "Review its details and prepare before it begins."
+            )
+
+        recommendations.append(
+            Recommendation(
+                code="upcoming_event",
+                title="Prepare for an upcoming event",
+                message=message,
+                priority="normal",
+                entity_type="event",
+                entity_id=event.id,
+                context_ids=[item.id for item in event_context],
+            )
+        )
 
     # Stable ordering: priority first, then rule code and entity ID.
     priority_order = {"high": 0, "normal": 1, "low": 2}
