@@ -27,6 +27,11 @@ class TaskCreate(BaseModel):
     status: TaskStatus = "pending"
     priority: TaskPriority = "normal"
     due_at: datetime | None = None
+    estimated_duration_minutes: int | None = Field(
+        default=None,
+        strict=True,
+        gt=0,
+    )
 
     @field_validator("title")
     @classmethod
@@ -49,6 +54,11 @@ class TaskUpdate(BaseModel):
     status: TaskStatus | None = None
     priority: TaskPriority | None = None
     due_at: datetime | None = None
+    estimated_duration_minutes: int | None = Field(
+        default=None,
+        strict=True,
+        gt=0,
+    )
 
     @field_validator("title")
     @classmethod
@@ -72,6 +82,7 @@ class TaskResponse(BaseModel):
     status: str
     priority: str
     due_at: datetime | None
+    estimated_duration_minutes: int | None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

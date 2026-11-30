@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from app.models.user_preferences import UserPreferences
     from app.models.user_profile import UserProfile
     from app.models.resource import Resource
+    from app.models.user_availability import UserAvailabilityWindow
 
 
 class User(Base):
@@ -48,6 +49,11 @@ class User(Base):
         passive_deletes=True,
     )
     goals: Mapped[list["Goal"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    availability_windows: Mapped[list["UserAvailabilityWindow"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,

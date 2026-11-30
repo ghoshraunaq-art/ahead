@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.routes.auth import router as auth_router
+from app.api.routes.availability import router as availability_router
 from app.api.routes.context import router as context_router
 from app.api.routes.context_links import router as context_links_router
 from app.api.routes.events import router as events_router
@@ -21,6 +22,7 @@ app = FastAPI(title=settings.app_name)
 
 app.include_router(health_router)
 app.include_router(auth_router)
+app.include_router(availability_router)
 app.include_router(tasks_router)
 app.include_router(events_router)
 app.include_router(goals_router)

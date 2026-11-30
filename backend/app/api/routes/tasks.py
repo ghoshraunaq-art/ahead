@@ -1,16 +1,40 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
 from app.db.dependencies import get_db
 from app.models.task import Task
+from app.models.task_dependency import TaskDependency
 from app.models.user import User
+from app.schemas.task_dependency import (
+    TaskDependencyCreate,
+    TaskDependencyResponse,
+)
 from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
 
 router = APIRouter(
     prefix="/tasks",
     tags=["tasks"],
 )
+
+
+def _is_duplicate_dependency_error(exc: IntegrityError) -> bool:
+    constraint_name = getattr(
+        getattr(exc.orig, "diag", None),
+        "constraint_name",
+        None,
+    )
+    if constraint_name == "pk_task_dependencies":
+        return True
+
+    message = str(exc.orig)
+    return (
+        "UNIQUE constraint failed" in message
+        and "task_dependencies.user_id" in message
+        and "task_dependencies.task_id" in message
+        and "task_dependencies.depends_on_task_id" in message
+    )
 
 
 @router.post("/", response_model=TaskResponse)
@@ -26,10 +50,15 @@ def create_task(
         status=task_data.status,
         priority=task_data.priority,
         due_at=task_data.due_at,
+        estimated_duration_minutes=task_data.estimated_duration_minutes,
     )
 
     db.add(task)
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(task)
 
     return task
@@ -100,7 +129,11 @@ def update_task(
     for field, value in update_data.items():
         setattr(task, field, value)
 
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(task)
 
     return task
@@ -128,8 +161,157 @@ def delete_task(
         )
 
     db.delete(task)
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
     return {
         "message": "Task deleted successfully",
     }
+
+
+@router.post(
+    "/{task_id}/dependencies",
+    response_model=TaskDependencyResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_task_dependency(
+    task_id: int,
+    dependency_data: TaskDependencyCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    task = (
+        db.query(Task)
+        .filter(
+            Task.id == task_id,
+            Task.user_id == current_user.id,
+        )
+        .first()
+    )
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    if task_id == dependency_data.depends_on_task_id:
+        raise HTTPException(
+            status_code=422,
+            detail="A task cannot depend on itself",
+        )
+
+    prerequisite = (
+        db.query(Task)
+        .filter(
+            Task.id == dependency_data.depends_on_task_id,
+            Task.user_id == current_user.id,
+        )
+        .first()
+    )
+    if prerequisite is None:
+        raise HTTPException(status_code=404, detail="Prerequisite task not found")
+
+    dependency = TaskDependency(
+        user_id=current_user.id,
+        task_id=task_id,
+        depends_on_task_id=prerequisite.id,
+    )
+    db.add(dependency)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if _is_duplicate_dependency_error(exc):
+            raise HTTPException(
+                status_code=409,
+                detail="Task dependency already exists",
+            ) from exc
+        raise
+    except Exception:
+        db.rollback()
+        raise
+
+    return dependency
+
+
+@router.get(
+    "/{task_id}/dependencies",
+    response_model=list[TaskDependencyResponse],
+)
+def get_task_dependencies(
+    task_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    task = (
+        db.query(Task)
+        .filter(
+            Task.id == task_id,
+            Task.user_id == current_user.id,
+        )
+        .first()
+    )
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    return (
+        db.query(TaskDependency)
+        .filter(
+            TaskDependency.user_id == current_user.id,
+            TaskDependency.task_id == task_id,
+        )
+        .order_by(TaskDependency.depends_on_task_id.asc())
+        .all()
+    )
+
+
+@router.delete(
+    "/{task_id}/dependencies/{depends_on_task_id}",
+)
+def delete_task_dependency(
+    task_id: int,
+    depends_on_task_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    task = (
+        db.query(Task)
+        .filter(
+            Task.id == task_id,
+            Task.user_id == current_user.id,
+        )
+        .first()
+    )
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    prerequisite = (
+        db.query(Task)
+        .filter(
+            Task.id == depends_on_task_id,
+            Task.user_id == current_user.id,
+        )
+        .first()
+    )
+    if prerequisite is None:
+        raise HTTPException(status_code=404, detail="Prerequisite task not found")
+
+    dependency = (
+        db.query(TaskDependency)
+        .filter(
+            TaskDependency.user_id == current_user.id,
+            TaskDependency.task_id == task_id,
+            TaskDependency.depends_on_task_id == depends_on_task_id,
+        )
+        .first()
+    )
+    if dependency is None:
+        raise HTTPException(status_code=404, detail="Task dependency not found")
+
+    db.delete(dependency)
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return {"message": "Task dependency deleted successfully"}

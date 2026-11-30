@@ -1,6 +1,13 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.time import utc_now
@@ -9,6 +16,14 @@ from app.db.base import Base
 
 class Task(Base):
     __tablename__ = "tasks"
+    __table_args__ = (
+        CheckConstraint(
+            "estimated_duration_minutes IS NULL "
+            "OR estimated_duration_minutes > 0",
+            name="ck_tasks_estimated_duration_positive",
+        ),
+        UniqueConstraint("user_id", "id", name="uq_tasks_user_id_id"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
 
@@ -38,6 +53,10 @@ class Task(Base):
 
     due_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
+        nullable=True,
+    )
+
+    estimated_duration_minutes: Mapped[int | None] = mapped_column(
         nullable=True,
     )
 

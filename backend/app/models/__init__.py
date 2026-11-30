@@ -6,7 +6,9 @@ from app.models.reminder import Reminder
 from app.models.resource import Resource
 from app.models.resource_goal_links import GoalContext, GoalTask, ResourceContext
 from app.models.task import Task
+from app.models.task_dependency import TaskDependency
 from app.models.user import User
+from app.models.user_availability import UserAvailabilityWindow
 from app.models.user_preferences import UserPreferences
 from app.models.user_profile import UserProfile
 
@@ -23,7 +25,9 @@ __all__ = [
     "Resource",
     "ResourceContext",
     "Task",
+    "TaskDependency",
     "User",
+    "UserAvailabilityWindow",
     "UserPreferences",
     "UserProfile",
 ]
