@@ -7,6 +7,8 @@ from app.api.routes.events import router as events_router
 from app.api.routes.health import router as health_router
 from app.api.routes.intelligence import router as intelligence_router
 from app.api.routes.planning import router as planning_router
+from app.api.routes.preferences import router as preferences_router
+from app.api.routes.profile import router as profile_router
 from app.api.routes.recommendations import router as recommendations_router
 from app.api.routes.reminders import router as reminders_router
 from app.api.routes.tasks import router as tasks_router
@@ -24,6 +26,8 @@ app.include_router(context_router)
 app.include_router(context_links_router)
 app.include_router(intelligence_router)
 app.include_router(planning_router)
+app.include_router(profile_router)
+app.include_router(preferences_router)
 app.include_router(recommendations_router)
 
 
