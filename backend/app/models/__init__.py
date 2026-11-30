@@ -1,7 +1,10 @@
 from app.models.context import ContextItem
 from app.models.context_links import EventContext, ReminderContext, TaskContext
 from app.models.event import Event
+from app.models.goal import Goal
 from app.models.reminder import Reminder
+from app.models.resource import Resource
+from app.models.resource_goal_links import GoalContext, GoalTask, ResourceContext
 from app.models.task import Task
 from app.models.user import User
 from app.models.user_preferences import UserPreferences
@@ -13,7 +16,12 @@ __all__ = [
     "ReminderContext",
     "TaskContext",
     "Event",
+    "Goal",
+    "GoalContext",
+    "GoalTask",
     "Reminder",
+    "Resource",
+    "ResourceContext",
     "Task",
     "User",
     "UserPreferences",

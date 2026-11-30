@@ -8,8 +8,10 @@ from app.core.time import utc_now
 from app.db.base import Base
 
 if TYPE_CHECKING:
+    from app.models.goal import Goal
     from app.models.user_preferences import UserPreferences
     from app.models.user_profile import UserProfile
+    from app.models.resource import Resource
 
 
 class User(Base):
@@ -39,4 +41,14 @@ class User(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
         single_parent=True,
+    )
+    resources: Mapped[list["Resource"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    goals: Mapped[list["Goal"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
