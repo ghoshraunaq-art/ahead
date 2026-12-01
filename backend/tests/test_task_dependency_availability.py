@@ -96,6 +96,19 @@ def create_task(client: TestClient, headers: dict[str, str], title: str) -> dict
     return response.json()
 
 
+def create_dependency(
+    client: TestClient,
+    headers: dict[str, str],
+    task_id: int,
+    prerequisite_id: int,
+):
+    return client.post(
+        f"/tasks/{task_id}/dependencies",
+        headers=headers,
+        json={"depends_on_task_id": prerequisite_id},
+    )
+
+
 def create_window(
     client: TestClient,
     headers: dict[str, str],
@@ -219,6 +232,102 @@ def test_task_dependencies_prevent_self_duplicates_and_support_removal(client):
     )
     assert deleted.status_code == 200
     assert client.get(dependency_path, headers=account["headers"]).json() == []
+
+
+def test_task_dependency_rejects_direct_cycle(client):
+    account = register_and_login(client, "dependency-direct-cycle@example.com")
+    task_a = create_task(client, account["headers"], "Task A")
+    task_b = create_task(client, account["headers"], "Task B")
+
+    forward = create_dependency(
+        client,
+        account["headers"],
+        task_a["id"],
+        task_b["id"],
+    )
+    assert forward.status_code == 201
+
+    reverse = create_dependency(
+        client,
+        account["headers"],
+        task_b["id"],
+        task_a["id"],
+    )
+    assert reverse.status_code == 409
+    assert "circular" in reverse.json()["detail"].lower()
+    assert client.get(
+        f"/tasks/{task_b['id']}/dependencies",
+        headers=account["headers"],
+    ).json() == []
+
+
+def test_task_dependency_rejects_indirect_cycle(client):
+    account = register_and_login(client, "dependency-indirect-cycle@example.com")
+    task_a = create_task(client, account["headers"], "Task A")
+    task_b = create_task(client, account["headers"], "Task B")
+    task_c = create_task(client, account["headers"], "Task C")
+
+    assert create_dependency(
+        client,
+        account["headers"],
+        task_a["id"],
+        task_b["id"],
+    ).status_code == 201
+    assert create_dependency(
+        client,
+        account["headers"],
+        task_b["id"],
+        task_c["id"],
+    ).status_code == 201
+
+    cycle = create_dependency(
+        client,
+        account["headers"],
+        task_c["id"],
+        task_a["id"],
+    )
+    assert cycle.status_code == 409
+    assert "circular" in cycle.json()["detail"].lower()
+
+
+def test_task_dependency_allows_chains_branches_and_independent_graphs(client):
+    account = register_and_login(client, "dependency-valid-graphs@example.com")
+    tasks = {
+        title: create_task(client, account["headers"], title)
+        for title in ("A", "B", "C", "D", "E", "F")
+    }
+
+    valid_edges = [
+        ("A", "B"),
+        ("B", "C"),
+        ("A", "D"),
+        ("D", "C"),
+        ("E", "F"),
+    ]
+    for dependent, prerequisite in valid_edges:
+        response = create_dependency(
+            client,
+            account["headers"],
+            tasks[dependent]["id"],
+            tasks[prerequisite]["id"],
+        )
+        assert response.status_code == 201
+
+    dependencies_a = client.get(
+        f"/tasks/{tasks['A']['id']}/dependencies",
+        headers=account["headers"],
+    )
+    dependencies_e = client.get(
+        f"/tasks/{tasks['E']['id']}/dependencies",
+        headers=account["headers"],
+    )
+    assert [item["depends_on_task_id"] for item in dependencies_a.json()] == [
+        tasks["B"]["id"],
+        tasks["D"]["id"],
+    ]
+    assert [item["depends_on_task_id"] for item in dependencies_e.json()] == [
+        tasks["F"]["id"]
+    ]
 
 
 def test_task_dependency_database_enforces_self_and_same_owner_constraints(

@@ -12,6 +12,12 @@ from app.schemas.task_dependency import (
     TaskDependencyResponse,
 )
 from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
+from app.services.task_dependencies import (
+    CircularTaskDependencyError,
+    DuplicateTaskDependencyError,
+    SelfDependencyError,
+    validate_task_dependency,
+)
 
 router = APIRouter(
     prefix="/tasks",
@@ -194,12 +200,6 @@ def create_task_dependency(
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    if task_id == dependency_data.depends_on_task_id:
-        raise HTTPException(
-            status_code=422,
-            detail="A task cannot depend on itself",
-        )
-
     prerequisite = (
         db.query(Task)
         .filter(
@@ -211,14 +211,38 @@ def create_task_dependency(
     if prerequisite is None:
         raise HTTPException(status_code=404, detail="Prerequisite task not found")
 
-    dependency = TaskDependency(
-        user_id=current_user.id,
-        task_id=task_id,
-        depends_on_task_id=prerequisite.id,
-    )
-    db.add(dependency)
     try:
+        validate_task_dependency(
+            db,
+            user_id=current_user.id,
+            task_id=task_id,
+            depends_on_task_id=prerequisite.id,
+        )
+        dependency = TaskDependency(
+            user_id=current_user.id,
+            task_id=task_id,
+            depends_on_task_id=prerequisite.id,
+        )
+        db.add(dependency)
         db.commit()
+    except SelfDependencyError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
+        ) from exc
+    except DuplicateTaskDependencyError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Task dependency already exists",
+        ) from exc
+    except CircularTaskDependencyError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        ) from exc
     except IntegrityError as exc:
         db.rollback()
         if _is_duplicate_dependency_error(exc):
