@@ -1,10 +1,11 @@
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
+from app.core.time import local_day_utc_bounds
 from app.models.event import Event
 from app.models.user import User
 from app.models.user_availability import UserAvailabilityWindow
@@ -54,40 +55,6 @@ def _resolve_local_boundary(
     return min(valid_candidates)
 
 
-def _resolve_calendar_boundary(
-    local_date: date,
-    user_timezone: ZoneInfo,
-    *,
-    prefer_later: bool,
-) -> datetime:
-    """Resolve an ambiguous midnight; find the first valid UTC instant if midnight is nonexistent."""
-    resolved = _resolve_local_boundary(
-        local_date,
-        time.min,
-        user_timezone,
-        prefer_later=prefer_later,
-    )
-    if resolved is not None:
-        return resolved
-
-    target_naive = datetime.combine(local_date, time.min)
-    reference_utc = target_naive.replace(tzinfo=timezone.utc)
-    low = reference_utc - timedelta(days=2)
-    high = reference_utc + timedelta(days=2)
-
-    while high - low > timedelta(microseconds=1):
-        middle = low + (high - low) / 2
-        if middle.astimezone(user_timezone).date() >= local_date:
-            high = middle
-        else:
-            low = middle
-
-    candidate = high
-    if candidate.astimezone(user_timezone).date() < local_date:
-        candidate += timedelta(microseconds=1)
-    return candidate
-
-
 def calculate_free_intervals(
     db: Session,
     user_id: int,
@@ -103,15 +70,9 @@ def calculate_free_intervals(
     except (ZoneInfoNotFoundError, ValueError) as exc:
         raise ValueError("The user's configured timezone is invalid") from exc
 
-    day_start_utc = _resolve_calendar_boundary(
+    day_start_utc, day_end_utc = local_day_utc_bounds(
         target_date,
         user_timezone,
-        prefer_later=True,
-    )
-    day_end_utc = _resolve_calendar_boundary(
-        target_date + timedelta(days=1),
-        user_timezone,
-        prefer_later=False,
     )
 
     windows = (

@@ -1,9 +1,10 @@
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
+from app.core.time import local_day_utc_bounds
 from app.models.context import ContextItem
 from app.models.event import Event
 from app.models.reminder import Reminder
@@ -67,19 +68,10 @@ def build_daily_plan(
     if plan_date is None:
         plan_date = datetime.now(user_timezone).date()
 
-    local_start = datetime.combine(
+    day_start_utc, day_end_utc = local_day_utc_bounds(
         plan_date,
-        time.min,
-        tzinfo=user_timezone,
+        user_timezone,
     )
-    local_end = datetime.combine(
-        date.fromordinal(plan_date.toordinal() + 1),
-        time.min,
-        tzinfo=user_timezone,
-    )
-
-    day_start_utc = local_start.astimezone(timezone.utc)
-    day_end_utc = local_end.astimezone(timezone.utc)
     now_utc = datetime.now(timezone.utc)
 
     # Keep unfinished tasks, including tasks without a deadline.
