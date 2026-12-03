@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db.base import Base
 from app.models import Goal, GoalTask, Task, TaskDependency, User, UserAvailabilityWindow
+from app.services.free_availability import FreeTimeInterval
 from app.services.task_scheduling import (
     DUE_SOON_HOURS,
     GOAL_NEARING_DAYS,
@@ -223,6 +224,53 @@ def test_known_duration_fits_contiguous_interval(db):
     assert result.fits_available_time is True
     assert result.suggested_starts_at == datetime(2026, 6, 1, 9, tzinfo=timezone.utc)
     assert result.suggested_ends_at == datetime(2026, 6, 1, 10, tzinfo=timezone.utc)
+
+
+def test_precomputed_intervals_skip_availability_recalculation_and_normalize_time(
+    db,
+    monkeypatch,
+):
+    task = add_task(
+        db,
+        task_id=1,
+        duration=30,
+        due_at=datetime(2031, 5, 6, 8, tzinfo=timezone.utc),
+    )
+    db.commit()
+    reference = datetime(
+        2031,
+        5,
+        6,
+        10,
+        tzinfo=timezone(timedelta(hours=2)),
+    )
+    supplied_intervals = [
+        FreeTimeInterval(
+            starts_at=datetime(2031, 5, 6, 9, tzinfo=timezone.utc),
+            ends_at=datetime(2031, 5, 6, 10, tzinfo=timezone.utc),
+        )
+    ]
+
+    def fail_if_calculated(*args, **kwargs):
+        raise AssertionError("precomputed intervals should be used")
+
+    monkeypatch.setattr(
+        "app.services.task_scheduling.calculate_free_intervals",
+        fail_if_calculated,
+    )
+
+    response = build_task_schedule(
+        db,
+        user_id=1,
+        schedule_date=date(2031, 5, 6),
+        free_intervals=supplied_intervals,
+        evaluation_time=reference,
+    )
+
+    assert response.generated_at == datetime(2031, 5, 6, 8, tzinfo=timezone.utc)
+    assert response.tasks[0].id == task.id
+    assert response.tasks[0].urgency_category == "due_soon"
+    assert response.tasks[0].suggested_starts_at == supplied_intervals[0].starts_at
 
 
 def test_known_duration_not_fitting_any_interval(db):

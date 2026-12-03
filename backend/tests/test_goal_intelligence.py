@@ -362,6 +362,67 @@ def test_goal_target_date_rules_use_local_calendar_days(db):
     assert result.timezone == "Pacific/Kiritimati"
 
 
+def test_goal_intelligence_uses_supplied_reference_time_for_local_insights(db):
+    user = db.query(User).filter(User.id == 1).one()
+    user.timezone = "America/Los_Angeles"
+    reference = datetime(
+        2031,
+        5,
+        6,
+        14,
+        tzinfo=timezone(timedelta(hours=2)),
+    )
+    reference_utc = datetime(2031, 5, 6, 12, tzinfo=timezone.utc)
+
+    overdue_goal = add_goal(
+        db,
+        title="Past target",
+        target_date=date(2031, 5, 5),
+    )
+    approaching_goal = add_goal(
+        db,
+        title="Target within seven days",
+        target_date=date(2031, 5, 13),
+    )
+    outside_goal = add_goal(
+        db,
+        title="Target outside window",
+        target_date=date(2031, 5, 14),
+    )
+    overdue_task = add_task(
+        db,
+        title="Overdue linked task",
+        due_at=reference_utc - timedelta(minutes=1),
+    )
+    upcoming_task = add_task(
+        db,
+        title="Task at seven-day cutoff",
+        due_at=reference_utc + timedelta(days=7),
+    )
+    link_goal_task(db, approaching_goal, overdue_task)
+    link_goal_task(db, approaching_goal, upcoming_task)
+    db.commit()
+
+    result = build_goal_intelligence(db, user_id=1, evaluation_time=reference)
+    summaries = {goal.id: goal for goal in result.goals}
+
+    assert result.generated_at == reference_utc
+    assert result.generated_at.utcoffset() == timedelta(0)
+    assert {insight.code for insight in summaries[overdue_goal.id].insights} >= {
+        "overdue_goal",
+    }
+    assert {insight.code for insight in summaries[approaching_goal.id].insights} >= {
+        "approaching_target_date",
+        "overdue_contributing_work",
+        "upcoming_contributing_work",
+    }
+    assert summaries[approaching_goal.id].task_metrics.overdue == 1
+    assert summaries[approaching_goal.id].task_metrics.upcoming == 1
+    assert "approaching_target_date" not in {
+        insight.code for insight in summaries[outside_goal.id].insights
+    }
+
+
 def test_completed_cancelled_and_paused_goals_do_not_generate_active_alerts(db):
     local_now = datetime.now(timezone.utc)
     inactive_goals = [

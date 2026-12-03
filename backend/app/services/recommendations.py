@@ -28,6 +28,8 @@ def _as_utc(value: datetime) -> datetime:
 def generate_recommendations(
     db: Session,
     user_id: int,
+    *,
+    evaluation_time: datetime | None = None,
 ) -> RecommendationResponse:
     user = db.query(User).filter(User.id == user_id).first()
 
@@ -41,7 +43,11 @@ def generate_recommendations(
             "The user's configured timezone is invalid"
         ) from exc
 
-    now = datetime.now(timezone.utc)
+    now = (
+        _as_utc(evaluation_time)
+        if evaluation_time is not None
+        else datetime.now(timezone.utc)
+    )
     due_soon_cutoff = now + timedelta(hours=24)
     upcoming_event_cutoff = now + timedelta(hours=2)
 

@@ -261,6 +261,53 @@ def test_empty_database_data_returns_no_recommendations(db):
     assert result.timezone == "UTC"
 
 
+def test_recommendations_use_supplied_reference_time_in_utc(db):
+    reference = datetime(
+        2032,
+        1,
+        1,
+        10,
+        tzinfo=timezone(timedelta(hours=2)),
+    )
+    reference_utc = datetime(2032, 1, 1, 8, tzinfo=timezone.utc)
+    overdue = add_task(
+        db,
+        title="Reference-time overdue",
+        due_at=reference_utc - timedelta(microseconds=1),
+    )
+    due_soon = add_task(
+        db,
+        title="Reference-time due soon",
+        due_at=reference_utc + timedelta(hours=24),
+    )
+    outside_due_soon = add_task(
+        db,
+        title="Outside reference window",
+        due_at=reference_utc + timedelta(hours=24, microseconds=1),
+    )
+    event = Event(
+        user_id=1,
+        title="Reference-time event",
+        starts_at=reference_utc + timedelta(hours=1),
+        ends_at=reference_utc + timedelta(hours=2),
+    )
+    db.add(event)
+    db.commit()
+
+    result = generate_recommendations(db, user_id=1, evaluation_time=reference)
+    matching = {
+        (item.code, item.entity_id)
+        for item in result.recommendations
+    }
+
+    assert result.generated_at == reference_utc
+    assert result.generated_at.utcoffset() == timedelta(0)
+    assert ("overdue_task", overdue.id) in matching
+    assert ("task_due_soon", due_soon.id) in matching
+    assert ("task_due_soon", outside_due_soon.id) not in matching
+    assert ("upcoming_event", event.id) in matching
+
+
 def test_recommendations_are_sorted_by_priority(db):
     now = datetime.now(timezone.utc)
 

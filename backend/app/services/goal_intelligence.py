@@ -124,6 +124,8 @@ def _goal_insights(
 def build_goal_intelligence(
     db: Session,
     user_id: int,
+    *,
+    evaluation_time: datetime | None = None,
 ) -> GoalIntelligenceResponse:
     user = db.query(User).filter(User.id == user_id).first()
     if user is None:
@@ -134,7 +136,11 @@ def build_goal_intelligence(
     except (ZoneInfoNotFoundError, ValueError) as exc:
         raise ValueError("The user's configured timezone is invalid") from exc
 
-    generated_at = datetime.now(timezone.utc)
+    generated_at = (
+        _as_utc(evaluation_time)
+        if evaluation_time is not None
+        else datetime.now(timezone.utc)
+    )
     local_now = generated_at.astimezone(user_timezone)
     local_today = local_now.date()
     target_cutoff = local_today + timedelta(days=7)

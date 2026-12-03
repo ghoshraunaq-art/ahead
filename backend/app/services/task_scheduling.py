@@ -14,7 +14,10 @@ from app.schemas.task_scheduling import (
     TaskSchedulingResult,
     UnmetPrerequisite,
 )
-from app.services.free_availability import calculate_free_intervals
+from app.services.free_availability import (
+    FreeTimeInterval,
+    calculate_free_intervals,
+)
 
 
 ACTIVE_GOAL_STATUSES = {"not_started", "in_progress"}
@@ -32,6 +35,9 @@ def build_task_schedule(
     db: Session,
     user_id: int,
     schedule_date: date | None = None,
+    *,
+    free_intervals: list[FreeTimeInterval] | None = None,
+    evaluation_time: datetime | None = None,
 ) -> TaskSchedulingResponse:
     """Build a deterministic, read-only individual-fit evaluation for one local date.
 
@@ -54,7 +60,11 @@ def build_task_schedule(
     except (ZoneInfoNotFoundError, ValueError) as exc:
         raise ValueError("The user's configured timezone is invalid") from exc
 
-    generated_at = datetime.now(timezone.utc)
+    generated_at = (
+        _as_utc(evaluation_time)
+        if evaluation_time is not None
+        else datetime.now(timezone.utc)
+    )
     if schedule_date is None:
         schedule_date = generated_at.astimezone(user_timezone).date()
 
@@ -144,11 +154,12 @@ def build_task_schedule(
             for goal in sorted(goals_by_task[task.id], key=lambda item: item.id)
         ]
 
-    free_intervals = calculate_free_intervals(
-        db=db,
-        user_id=user_id,
-        target_date=schedule_date,
-    )
+    if free_intervals is None:
+        free_intervals = calculate_free_intervals(
+            db=db,
+            user_id=user_id,
+            target_date=schedule_date,
+        )
 
     local_today = generated_at.astimezone(user_timezone).date()
     if schedule_date == local_today:
