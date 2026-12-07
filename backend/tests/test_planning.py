@@ -289,6 +289,37 @@ def test_unfinished_tasks_without_deadlines_are_included_and_overdue_is_observed
     assert cancelled.id not in task_ids
 
 
+def test_build_daily_plan_uses_supplied_evaluation_time_for_overdue_observations(db):
+    evaluation_time = datetime(
+        2032,
+        1,
+        1,
+        10,
+        tzinfo=timezone(timedelta(hours=2)),
+    )
+    evaluation_time_utc = datetime(2032, 1, 1, 8, tzinfo=timezone.utc)
+    overdue = add_task(
+        db,
+        title="Before evaluation time",
+        due_at=evaluation_time_utc - timedelta(microseconds=1),
+    )
+    not_overdue = add_task(
+        db,
+        title="After evaluation time",
+        due_at=evaluation_time_utc + timedelta(microseconds=1),
+    )
+
+    result = build_daily_plan(
+        db,
+        user_id=1,
+        plan_date=date(2032, 1, 1),
+        evaluation_time=evaluation_time,
+    )
+
+    assert [observation.entity_id for observation in result.observations] == [overdue.id]
+    assert not_overdue.id not in {item.entity_id for item in result.observations}
+
+
 def test_empty_planning_data_returns_empty_collections(db):
     user = db.query(User).filter(User.id == 1).one()
     user.timezone = "Pacific/Auckland"

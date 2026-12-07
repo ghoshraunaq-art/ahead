@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import get_current_user
 from app.db.dependencies import get_db
 from app.models.user import User
-from app.schemas.planning import DailyPlanningResponse
-from app.services.planning import build_daily_plan
+from app.schemas.daily_planning import DailyPlanningOrchestratorResponse
+from app.services.daily_planning import build_daily_planning
 
 
 router = APIRouter(
@@ -17,7 +17,7 @@ router = APIRouter(
 
 @router.get(
     "/overview",
-    response_model=DailyPlanningResponse,
+    response_model=DailyPlanningOrchestratorResponse,
 )
 def get_daily_overview(
     plan_date: date | None = Query(
@@ -26,12 +26,13 @@ def get_daily_overview(
     ),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> DailyPlanningResponse:
+) -> DailyPlanningOrchestratorResponse:
     try:
-        return build_daily_plan(
+        return build_daily_planning(
             db=db,
             user_id=current_user.id,
             plan_date=plan_date,
+            timezone_name=current_user.timezone,
         )
     except LookupError as exc:
         raise HTTPException(

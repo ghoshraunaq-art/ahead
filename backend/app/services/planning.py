@@ -54,6 +54,8 @@ def build_daily_plan(
     db: Session,
     user_id: int,
     plan_date: date | None = None,
+    *,
+    evaluation_time: datetime | None = None,
 ) -> DailyPlanningResponse:
     user = db.query(User).filter(User.id == user_id).first()
 
@@ -65,15 +67,19 @@ def build_daily_plan(
     except (ZoneInfoNotFoundError, ValueError) as exc:
         raise ValueError("The user's configured timezone is invalid") from exc
 
-    if plan_date is None:
-        plan_date = datetime.now(user_timezone).date()
+    if evaluation_time is None:
+        if plan_date is None:
+            plan_date = datetime.now(user_timezone).date()
+        now_utc = datetime.now(timezone.utc)
+    else:
+        now_utc = _utc_datetime(evaluation_time)
+        if plan_date is None:
+            plan_date = now_utc.astimezone(user_timezone).date()
 
     day_start_utc, day_end_utc = local_day_utc_bounds(
         plan_date,
         user_timezone,
     )
-    now_utc = datetime.now(timezone.utc)
-
     # Keep unfinished tasks, including tasks without a deadline.
     tasks = (
         db.query(Task)
