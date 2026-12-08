@@ -23,6 +23,10 @@ The committed model set includes User, UserProfile, UserPreferences, Task, Event
 
 Routes are mounted without a global version prefix. Main resource prefixes are `/auth`, `/tasks`, `/events`, `/goals`, `/reminders`, `/resources`, `/context`, `/availability`, `/profile` and `/preferences`; planning and intelligence endpoints use `/planning` and `/intelligence`. `GET /health` and `/` are also mounted. The exact route decorators are in `backend/app/api/routes/` and should be checked before relying on this summary.
 
+## Flutter Web and CORS
+
+Flutter Web and Flutter mobile use the same FastAPI REST backend. Frontend and backend remain independently developable. Production can route both through a same-origin reverse proxy or serve them from separate origins; no reverse proxy is part of the current implementation. Separate-origin browser access is controlled by the explicit `CORS_ALLOWED_ORIGINS` setting. Development and test may leave it empty for same-origin use; staging and production require a valid explicit origin list. Configured hostnames must be ASCII; internationalized domains must use their explicit punycode form. Wildcards and credentialed CORS are disabled. CORS wraps the outer ASGI application so allowed origins also receive CORS headers on unhandled server errors. The middleware allows the registered API methods (`GET`, `POST`, `PATCH`, `DELETE`) and the required `Authorization` and `Content-Type` headers. No real deployment domains or frontend ports are specified in the repository.
+
 ## Authentication and security
 
 Authentication uses password hashing via `pwdlib`/Argon2 and signed JWT access tokens via PyJWT, with bearer auth and per-user data scoping. Settings are loaded by Pydantic Settings from environment and `.env`. `DATABASE_URL` is required. The checked-in development JWT default is prohibited outside development; configure a unique `JWT_SECRET_KEY` for staging or production. Never commit `.env` or copy secret values into documentation.
@@ -37,7 +41,7 @@ There is no LLM provider integration, prompt pipeline or model output validation
 
 ## Flutter
 
-Flutter is an original MVP requirement, but `frontend/` currently has no tracked Flutter project files. Its implementation is sequenced later in the current roadmap; the reason for that order is pending confirmation. The client must use the API and must not access the database directly. Setup and the first UI milestone are tracked in [Roadmap](06_ROADMAP_AND_NEXT_MILESTONES.md).
+Flutter is an original MVP requirement, but `frontend/` currently has no tracked Flutter project files. Its implementation is sequenced later in the current roadmap; the reason for that order is pending confirmation. Both Flutter Web and mobile must use the API and must not access the database directly. The supported deployment options and first UI milestone are tracked in [Roadmap](06_ROADMAP_AND_NEXT_MILESTONES.md).
 
 ## Dependencies
 

@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-Committed baseline: `main` at `ba9ebff` (`fix: enforce consistent datetime and timezone contracts`, 2026-12-08). The current working tree adds Event PATCH interval validation/rollback handling, dedicated event tests and handover corrections; these remain uncommitted. The requested event, auth and full-suite tests passed as recorded below.
+Committed baseline: `main` at `91133e4` (`fix: validate event patch intervals and finalize handover docs`). The current working tree adds configurable CORS, origin validation/tests and Slice 4 documentation; these remain uncommitted. `backend/tests/test_auth.py` also retains its pre-existing final-newline-only modification.
 
 ## Implemented in committed backend
 
@@ -16,6 +16,10 @@ Committed baseline: `main` at `ba9ebff` (`fix: enforce consistent datetime and t
 - Shared timezone-aware day-boundary handling and consistent datetime contracts.
 - Secure JWT environment configuration outside development.
 
+## Slice 4 implementation in the current working tree
+
+- Configurable explicit CORS origin allowlist, method/header restrictions and staging/production validation. Hostnames are ASCII-only, with internationalized domains supplied as explicit punycode. Outer ASGI CORS wrapping preserves allowed-origin headers on unhandled HTTP 500 responses. This is implemented and covered by the test runs below, but is not committed.
+
 ## Milestone status
 
 | Milestone area | Status in current working tree |
@@ -28,7 +32,8 @@ Committed baseline: `main` at `ba9ebff` (`fix: enforce consistent datetime and t
 | Deterministic context/goal intelligence and recommendations | Implemented |
 | Dependencies, free-time calculation, scheduling and allocation | Implemented |
 | Daily planning orchestration and timezone contracts | Implemented |
-| Event PATCH correctness | Implemented locally; dedicated tests pass; uncommitted |
+| Event PATCH correctness | Implemented, dedicated tests pass, committed in `91133e4` |
+| API CORS configuration | Implemented locally; origin validation, unhandled-error CORS and full-suite tests pass; uncommitted |
 | Backend regression verification | Full Python test suite passes in repository virtual environment |
 | Flutter setup and client foundation | Not started in tracked files |
 | End-to-end daily planning client workflow | Planned |
@@ -44,9 +49,9 @@ Model modules: `user`, `user_profile`, `user_preferences`, `task`, `event`, `rem
 
 ## Existing verification assets and latest run
 
-Tracked test files include `test_auth.py`, `test_events.py`, `test_configuration.py`, `test_daily_planning.py`, `test_free_availability.py`, `test_goal_intelligence.py`, `test_planning.py`, `test_recommendations.py`, `test_resources_goals.py`, `test_task_allocation.py`, `test_task_dependency_availability.py`, `test_task_scheduling.py`, `test_temporal_contracts.py`, `test_time.py` and `test_user_profile_preferences.py`.
+Test files include `test_auth.py`, `test_events.py`, `test_cors.py`, `test_configuration.py`, `test_daily_planning.py`, `test_free_availability.py`, `test_goal_intelligence.py`, `test_planning.py`, `test_recommendations.py`, `test_resources_goals.py`, `test_task_allocation.py`, `test_task_dependency_availability.py`, `test_task_scheduling.py`, `test_temporal_contracts.py`, `test_time.py` and `test_user_profile_preferences.py`.
 
-On 2026-12-08, from `backend/`, `python.exe` at `.venv/Scripts/python.exe` ran the requested pytest arguments successfully: `-m pytest tests/test_events.py -q` (7 passed), `-m pytest tests/test_auth.py -q` (18 passed) and `-m pytest -q` (229 passed). Each reported two dependency deprecation warnings. The bare system `python` resolved to Python 3.12 without pytest, and PowerShell activation was blocked by execution policy, so the venv interpreter was called directly. These tests use the test suite's isolated SQLite fixtures; PostgreSQL and production were not tested.
+On 2026-12-08, from `backend/`, `.venv/Scripts/python.exe` ran the focused configuration suite (33 passed), the CORS suite (7 passed) and the full backend suite (259 passed). The CORS and full-suite runs each reported two dependency deprecation warnings. These tests use the test suite's isolated SQLite fixtures; PostgreSQL and production were not tested.
 
 ## Not implemented / planned
 
@@ -58,7 +63,8 @@ On 2026-12-08, from `backend/`, `python.exe` at `.venv/Scripts/python.exe` ran t
 ## Limitations and review points
 
 - No deployed production environment or runtime verification was established during this handover.
-- Event PATCH interval validation/rollback and dedicated event tests are local, verified by the test runs listed above, but remain uncommitted.
+- Event PATCH interval validation/rollback and dedicated event tests are committed in `91133e4` and passed the recorded verification.
 - No PostgreSQL or production verification was performed.
+- CORS origin validation, allowed/denied preflights, request headers, credentials policy and unhandled HTTP 500 behavior are covered by local tests, but deployed frontend origins and a production reverse proxy have not been configured or verified.
 - The environment-specific `.env` exists locally and is ignored by Git; documentation records variable names only.
 - The README now links to the handover; its product summary should continue to distinguish original MVP requirements from current implementation status.

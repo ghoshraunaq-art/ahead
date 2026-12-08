@@ -72,3 +72,17 @@ Keep the Reminder model simple for the MVP while preserving the architecture nee
 ### Future Direction
 
 The reminder system may later support escalation policies and multiple notification/action channels, such as phone notifications, sound, wearable haptics, and future hardware integrations. These capabilities should remain separate from the core Reminder entity.
+
+## Decision: Hybrid Flutter and FastAPI Deployment
+
+### Decision
+
+Flutter Web and Flutter mobile clients use the same FastAPI REST backend. The frontend and backend remain independently developable. Production may serve Flutter Web and FastAPI through a same-origin reverse proxy, or deploy them on separate origins.
+
+### CORS policy
+
+For separate-origin browser access, the API uses the explicit `CORS_ALLOWED_ORIGINS` allowlist. Hostnames in the setting must be ASCII; internationalized domains must be supplied explicitly in punycode to avoid changing which browser origin is allowed during normalization. It does not use wildcard origins. The current bearer-JWT authentication does not require credentialed CORS, so credentials remain disabled. CORS wraps the outer ASGI application, so allowed origins receive CORS headers on unhandled HTTP 500 responses as well as normal responses. The API permits its registered methods (`GET`, `POST`, `PATCH`, `DELETE`) and required browser request headers (`Authorization`, `Content-Type`). Development and test may leave the list empty for same-origin use; staging and production must provide a valid explicit allowlist.
+
+### Scope
+
+This decision supports both deployment modes; it does not require a reverse proxy to be introduced now. No production domain or frontend development port is prescribed here. Configure the actual origins in each environment.

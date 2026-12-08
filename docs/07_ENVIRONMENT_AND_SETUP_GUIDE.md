@@ -34,6 +34,8 @@ JWT_SECRET_KEY=<unique-local-secret>
 
 `DATABASE_URL` is required. `APP_ENV` supports `development`, `test`, `staging` and `production`. A non-development environment must use a non-default JWT secret. Keep actual credentials out of logs and docs.
 
+`CORS_ALLOWED_ORIGINS` is an optional comma-separated list of HTTP/HTTPS origins in development and test; leaving it unset keeps browser calls same-origin-only. Set it to the actual Flutter Web origin(s) when the client is hosted separately. Staging and production require at least one explicit valid origin. Values must be origins only (scheme and ASCII host, with an optional port); internationalized domains must be entered as explicit punycode. Paths, query strings, fragments, wildcards and invalid ports are rejected. Do not put invented or placeholder production domains into deployment configuration. CORS is applied around the outer ASGI app, including unhandled HTTP 500 responses.
+
 Apply migrations with `alembic upgrade head`, then start the local API with `uvicorn app.main:app --reload`. The working directory is `backend/` so `.env` and `alembic.ini` resolve as configured. Check `/health`, `/docs` and `/openapi.json` locally.
 
 ## Tests
@@ -46,4 +48,4 @@ The current branch is `main` tracking `origin/main`. Inspect `git status` and `g
 
 ## Flutter
 
-No Flutter project is present yet. Install Flutter and platform prerequisites according to the official setup for the target platform when the frontend milestone begins, then record the verified SDK versions and run configuration here.
+No Flutter project is present yet. Flutter Web and Flutter mobile will use the same REST API. For production, the product supports either a same-origin reverse proxy or separate origins; no proxy is configured by this repository. Install Flutter and platform prerequisites according to the official setup for the target platform when the frontend milestone begins, then record the verified SDK versions and run configuration here.

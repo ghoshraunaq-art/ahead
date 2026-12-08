@@ -7,10 +7,10 @@ Ahead is a FastAPI/SQLAlchemy modular-monolith backend with authenticated, user-
 ## Git snapshot
 
 - Branch: `main`, tracking `origin/main`.
-- Current committed head: `ba9ebff` — `fix: enforce consistent datetime and timezone contracts` (2026-12-08).
-- Prior hardening commit: `c95a90c` — secure JWT environment configuration.
-- Event PATCH interval validation and rollback handling are implemented locally; dedicated tests are in `backend/tests/test_events.py`. The event and documentation changes are uncommitted.
-- Verified on 2026-12-08 using `backend/.venv/Scripts/python.exe`: event tests 7 passed, auth tests 18 passed, full backend suite 229 passed (two dependency deprecation warnings in each run). System Python lacks pytest and PowerShell activation was restricted; no PostgreSQL or production verification was performed.
+- Current committed head: `91133e4` — `fix: validate event patch intervals and finalize handover docs` (2026-12-08).
+- Event PATCH interval validation, rollback handling and dedicated tests are committed in `backend/tests/test_events.py`.
+- Slice 4 CORS changes are in the current working tree and remain uncommitted. The only pre-existing unrelated working-tree change is the final-newline-only modification in `backend/tests/test_auth.py`; preserve it.
+- Verified on 2026-12-08 from `backend/` using `.venv/Scripts/python.exe`: configuration tests 33 passed; CORS tests 7 passed with two dependency deprecation warnings; full backend suite 259 passed with the same two warnings. These tests use isolated SQLite fixtures; PostgreSQL, production deployment and real frontend origins were not verified. CORS uses ASCII hostnames (explicit punycode for internationalized domains) and wraps the outer ASGI app to add CORS headers to unhandled server errors for allowed origins.
 - Git history is the authoritative milestone record; see [Development History](04_DEVELOPMENT_HISTORY.md).
 
 ## Read next
@@ -39,7 +39,7 @@ Key migrations are the baseline schema, password hash, profile/preferences, reso
 
 ## Next milestone decision
 
-The Event PATCH slice and documentation handover have been verified in the repository test environment. Before selecting another implementation milestone, confirm sequencing for the original MVP requirements of Flutter and structured AI input. Their later order is pending confirmation; neither requirement is removed from scope.
+The Event PATCH slice and documentation handover are committed. Slice 4 implements and tests configurable CORS in the working tree; review the current diff before any Git action. Before selecting another implementation milestone, confirm sequencing for the original MVP requirements of Flutter and structured AI input. Their later order is pending confirmation; neither requirement is removed from scope.
 
 ## Working rule
 

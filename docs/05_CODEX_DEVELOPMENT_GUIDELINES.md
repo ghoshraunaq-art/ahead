@@ -28,7 +28,7 @@
 
 ## Git and review
 
-- Start from a clean or understood working tree. The current handover contains uncommitted Event PATCH changes, dedicated event tests and documentation updates; inspect and preserve these until the owner resolves them.
+- Start from a clean or understood working tree. This handover's working tree contains the uncommitted Slice 4 CORS implementation/documentation and a final-newline-only modification in `backend/tests/test_auth.py`; inspect and preserve both until the owner resolves them.
 - Use a focused branch/commit per milestone as appropriate. Review `git diff` and status before commit.
 - Do not rewrite history, force push, or push unreviewed work.
 - Distinguish committed behavior from uncommitted changes and from plans in every status report.

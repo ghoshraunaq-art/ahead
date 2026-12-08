@@ -7,10 +7,11 @@ This roadmap stages delivery based on repository state; it does not remove the o
 - Merged-interval validation and rollback handling are implemented in the Event PATCH route.
 - Dedicated event tests preserve valid/omitted/null/invalid interval, persistence and rollback coverage.
 - Event, auth and full backend test suites pass in the repository virtual environment; see [Implementation Status](03_IMPLEMENTATION_STATUS.md).
-- Changes remain uncommitted; review and any later Git action are separate from this completed verification.
+- This slice and its documentation handover are committed in `91133e4`.
 
 ## 2. Backend hardening
 
+- Configurable CORS for the approved hybrid Flutter Web/mobile and FastAPI deployment is implemented and locally tested; no reverse proxy or actual deployment origins are configured.
 - Verify clean database creation and upgrade from the current migration head against a disposable local PostgreSQL database.
 - Review API contracts, validation, isolation and failure/rollback behavior across resource routes.
 - Document supported configuration and actual runtime/test commands; add deployment practices only when deployment is chosen.
