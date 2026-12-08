@@ -2,11 +2,11 @@
 
 ## Milestones
 
-Git history shows repository setup on 2026-09-15, initial FastAPI structure, configuration and database foundation, domain CRUD/context links in late September and early October, deterministic context intelligence/planning/recommendations in October, then migrations/authentication/profile/preferences/resources/goals from 2026-11-27 through 2026-11-30. Planning hardening added goal-aware intelligence, dependencies, availability, scheduling and allocation from 2026-11-30 through 2026-12-03. The latest committed hardening is secure JWT environment configuration (`c95a90c`, 2026-12-08) and datetime/timezone contracts (`ba9ebff`, 2026-12-08).
+Git history shows repository setup on 2026-09-15, initial FastAPI structure, configuration and database foundation, domain CRUD/context links in late September and early October, deterministic context intelligence/planning/recommendations in October, then migrations/authentication/profile/preferences/resources/goals from 2026-11-27 through 2026-11-30. Planning hardening added goal-aware intelligence, dependencies, availability, scheduling and allocation from 2026-11-30 through 2026-12-03. Later committed slices completed Event PATCH correctness and the documentation handover (`91133e4`), then configurable CORS for web clients (`a1cfac0`, 2026-12-08).
 
 ## Commit history
 
-The current `main` history runs from `9b2963a` through `ba9ebff`. In chronological order:
+The original handover's historical commit list below runs from `9b2963a` through `ba9ebff`. In chronological order:
 
 ```text
 9b2963a chore: initialize Ahead project repository
@@ -57,7 +57,7 @@ Use `git log --oneline --reverse` as the source of truth for future updates.
 
 ## Original handover Git snapshot
 
-At the original documentation handover: branch `main`, tracking `origin/main`, committed `HEAD` and remote-tracking ref both `ba9ebff`; the working tree had edits in `backend/app/api/routes/events.py` and `backend/tests/test_auth.py`. That snapshot has since been extended by the Event PATCH slice and handover updates. Consult `git status` for live state; no changes from this work have been committed or pushed.
+At the original documentation handover: branch `main`, tracking `origin/main`, committed `HEAD` and remote-tracking ref both `ba9ebff`; the working tree had edits in `backend/app/api/routes/events.py` and `backend/tests/test_auth.py`. Slice 3 was later committed as `91133e4`, and Slice 4 as `a1cfac0`. Consult `git status` and `git log` for live state.
 
 ## Outstanding work
 

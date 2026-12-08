@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-Committed baseline: `main` at `91133e4` (`fix: validate event patch intervals and finalize handover docs`). The current working tree adds configurable CORS, origin validation/tests and Slice 4 documentation; these remain uncommitted. `backend/tests/test_auth.py` also retains its pre-existing final-newline-only modification.
+Committed baseline: `main` at `a1cfac0` (`feat: configure secure CORS for web clients`). The current working tree adds the Slice 5 authorization audit documentation and a focused owner-spoofing regression test. `backend/tests/test_auth.py` retains its pre-existing final-newline-only modification and is not part of Slice 5.
 
 ## Implemented in committed backend
 
@@ -15,10 +15,13 @@ Committed baseline: `main` at `91133e4` (`fix: validate event patch intervals an
 - Task dependencies with self/duplicate/cycle validation; timezone-aware free availability; deterministic task scheduling and conflict-free allocation.
 - Shared timezone-aware day-boundary handling and consistent datetime contracts.
 - Secure JWT environment configuration outside development.
+- Configurable explicit CORS origin allowlist, validation, and outer ASGI middleware handling (Slice 4, committed in `a1cfac0`).
 
-## Slice 4 implementation in the current working tree
+## Slice 5 authorization audit in the current working tree
 
-- Configurable explicit CORS origin allowlist, method/header restrictions and staging/production validation. Hostnames are ASCII-only, with internationalized domains supplied as explicit punycode. Outer ASGI CORS wrapping preserves allowed-origin headers on unhandled HTTP 500 responses. This is implemented and covered by the test runs below, but is not committed.
+- All registered user-data routes and existing ownership/relationship checks were audited. No route-level ownership bypass was found, so production route code was unchanged.
+- New regression coverage confirms request-supplied `user_id` values cannot change ownership during creates or updates. Existing tests cover cross-user direct access, CRUD, relationships, task dependencies, availability, profiles/preferences, and authentication failures.
+- Link-table ownership is enforced at the API boundary; see the limitation below regarding direct database writes.
 
 ## Milestone status
 
@@ -33,7 +36,8 @@ Committed baseline: `main` at `91133e4` (`fix: validate event patch intervals an
 | Dependencies, free-time calculation, scheduling and allocation | Implemented |
 | Daily planning orchestration and timezone contracts | Implemented |
 | Event PATCH correctness | Implemented, dedicated tests pass, committed in `91133e4` |
-| API CORS configuration | Implemented locally; origin validation, unhandled-error CORS and full-suite tests pass; uncommitted |
+| API CORS configuration | Implemented and committed in `a1cfac0`; focused and full-suite tests pass |
+| Authorization and user isolation audit | Audited; ownership-spoof regression test passes in current working tree |
 | Backend regression verification | Full Python test suite passes in repository virtual environment |
 | Flutter setup and client foundation | Not started in tracked files |
 | End-to-end daily planning client workflow | Planned |
@@ -49,9 +53,9 @@ Model modules: `user`, `user_profile`, `user_preferences`, `task`, `event`, `rem
 
 ## Existing verification assets and latest run
 
-Test files include `test_auth.py`, `test_events.py`, `test_cors.py`, `test_configuration.py`, `test_daily_planning.py`, `test_free_availability.py`, `test_goal_intelligence.py`, `test_planning.py`, `test_recommendations.py`, `test_resources_goals.py`, `test_task_allocation.py`, `test_task_dependency_availability.py`, `test_task_scheduling.py`, `test_temporal_contracts.py`, `test_time.py` and `test_user_profile_preferences.py`.
+Test files include `test_auth.py`, `test_authorization.py`, `test_events.py`, `test_cors.py`, `test_configuration.py`, `test_daily_planning.py`, `test_free_availability.py`, `test_goal_intelligence.py`, `test_planning.py`, `test_recommendations.py`, `test_resources_goals.py`, `test_task_allocation.py`, `test_task_dependency_availability.py`, `test_task_scheduling.py`, `test_temporal_contracts.py`, `test_time.py` and `test_user_profile_preferences.py`.
 
-On 2026-12-08, from `backend/`, `.venv/Scripts/python.exe` ran the focused configuration suite (33 passed), the CORS suite (7 passed) and the full backend suite (259 passed). The CORS and full-suite runs each reported two dependency deprecation warnings. These tests use the test suite's isolated SQLite fixtures; PostgreSQL and production were not tested.
+On 2026-12-08, from `backend/`, `.venv/Scripts/python.exe` ran the focused Slice 5 group (107 passed), including `test_authorization.py` (1 passed), and the full backend suite (260 passed). Both runs reported two dependency deprecation warnings. Tests use isolated SQLite fixtures; PostgreSQL and production were not tested.
 
 ## Not implemented / planned
 
@@ -66,5 +70,6 @@ On 2026-12-08, from `backend/`, `.venv/Scripts/python.exe` ran the focused confi
 - Event PATCH interval validation/rollback and dedicated event tests are committed in `91133e4` and passed the recorded verification.
 - No PostgreSQL or production verification was performed.
 - CORS origin validation, allowed/denied preflights, request headers, credentials policy and unhandled HTTP 500 behavior are covered by local tests, but deployed frontend origins and a production reverse proxy have not been configured or verified.
+- Cross-owner restrictions for context, goal and resource link tables are enforced by API routes and scoped reads. Those association tables do not have composite database constraints tying both records to the same owner; direct database writes can bypass the API checks and are outside the supported application path.
 - The environment-specific `.env` exists locally and is ignored by Git; documentation records variable names only.
 - The README now links to the handover; its product summary should continue to distinguish original MVP requirements from current implementation status.

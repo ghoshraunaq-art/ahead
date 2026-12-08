@@ -2,7 +2,7 @@
 
 This roadmap stages delivery based on repository state; it does not remove the original MVP requirements. The original MVP includes a FastAPI backend, PostgreSQL persistence, a Flutter frontend and structured AI input. Backend and PostgreSQL support are present in the repository; the Flutter client and structured AI input are not implemented. The reasons for sequencing Flutter and AI later have not been confirmed, so that scope/order decision remains pending confirmation.
 
-## 1. Event PATCH and handover — verified in current working tree
+## 1. Event PATCH and handover — committed and verified
 
 - Merged-interval validation and rollback handling are implemented in the Event PATCH route.
 - Dedicated event tests preserve valid/omitted/null/invalid interval, persistence and rollback coverage.
@@ -12,6 +12,7 @@ This roadmap stages delivery based on repository state; it does not remove the o
 ## 2. Backend hardening
 
 - Configurable CORS for the approved hybrid Flutter Web/mobile and FastAPI deployment is implemented and locally tested; no reverse proxy or actual deployment origins are configured.
+- Slice 5 authorization and user-isolation audit completed: existing route ownership checks and cross-resource relationship checks were reviewed; request-supplied owner IDs are covered by a regression test. No route code change or schema change was needed.
 - Verify clean database creation and upgrade from the current migration head against a disposable local PostgreSQL database.
 - Review API contracts, validation, isolation and failure/rollback behavior across resource routes.
 - Document supported configuration and actual runtime/test commands; add deployment practices only when deployment is chosen.
@@ -46,4 +47,4 @@ This roadmap stages delivery based on repository state; it does not remove the o
 
 ## After this slice
 
-Event PATCH and the documentation handover are complete and verified in the current working tree. Do not begin another implementation milestone until the product owner confirms the sequencing of Flutter and structured AI input, both retained as original MVP requirements.
+Event PATCH and handover are committed; CORS is committed in `a1cfac0`; Slice 5 authorization review and tests are complete in the current working tree. Do not begin another implementation milestone until the product owner confirms the sequencing of Flutter and structured AI input, both retained as original MVP requirements.

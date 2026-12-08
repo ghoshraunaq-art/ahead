@@ -29,7 +29,7 @@ Flutter Web and Flutter mobile use the same FastAPI REST backend. Frontend and b
 
 ## Authentication and security
 
-Authentication uses password hashing via `pwdlib`/Argon2 and signed JWT access tokens via PyJWT, with bearer auth and per-user data scoping. Settings are loaded by Pydantic Settings from environment and `.env`. `DATABASE_URL` is required. The checked-in development JWT default is prohibited outside development; configure a unique `JWT_SECRET_KEY` for staging or production. Never commit `.env` or copy secret values into documentation.
+Authentication uses password hashing via `pwdlib`/Argon2 and signed JWT access tokens via PyJWT. `get_current_user` verifies the bearer token, resolves its subject to an existing user, and supplies that user to protected routes. User-owned creates assign ownership from this dependency; reads, updates and deletes scope queries by its ID rather than a request-supplied owner ID. Relationship endpoints verify that both the parent and related records belong to that user, and relationship reads filter returned records by owner. Cross-user and missing resource IDs return the same not-found response. Profile and preference schemas reject extra owner fields; other create/update schemas do not use caller-supplied `user_id` values. Settings are loaded by Pydantic Settings from environment and `.env`. `DATABASE_URL` is required. The checked-in development JWT default is prohibited outside development; configure a unique `JWT_SECRET_KEY` for staging or production. Never commit `.env` or copy secret values into documentation.
 
 ## Time and scheduling
 
