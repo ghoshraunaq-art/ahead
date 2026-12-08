@@ -2,6 +2,8 @@
 
 
 
+***Historical setup entry dated 2026-09-15. The “Current Status” and “Next Objective” below refer to that date only; they are not current project status. See `04_DEVELOPMENT_HISTORY.md` and `08_CODEX_START_HERE.md`.***
+
 ***## 2026-09-15***
 
 

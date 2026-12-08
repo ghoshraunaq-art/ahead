@@ -1,5 +1,7 @@
 # Ahead — Product Specification
 
+> Historical source of product intent: the requirements and vision below describe the intended product, not a claim that those capabilities are implemented today. For current implementation and staged sequencing, see `03_IMPLEMENTATION_STATUS.md` and `06_ROADMAP_AND_NEXT_MILESTONES.md`. The original MVP requirements remain relevant; any change to their delivery order is marked pending confirmation.
+
 **Project:** Ahead  
 **Formal Title:** Ahead — An AI-Powered Personal Context and Action Intelligence Platform  
 **Tagline:** Stay ahead of life.

@@ -1,90 +1,24 @@
-***# Ahead***
+# Ahead
 
+**Stay ahead of life.**
 
+Ahead is a personal context and action intelligence platform. Its current backend provides authenticated, user-scoped APIs and deterministic context, recommendation and planning capabilities. It is built as a Python/FastAPI modular monolith with SQLAlchemy, Alembic and PostgreSQL configuration.
 
-***## An AI-Powered Personal Context and Action Intelligence Platform***
+The original MVP includes a FastAPI backend, PostgreSQL persistence, a Flutter frontend and structured AI input. Backend and PostgreSQL support are present; Flutter and structured AI input are not yet implemented, and their later sequencing is pending confirmation. Current planning and recommendations are deterministic. Notifications and external integrations are longer-term possibilities.
 
+## Project handover
 
+Start with [Codex Start Here](docs/08_CODEX_START_HERE.md). The full handover is in [`docs/`](docs/):
 
-***> Stay ahead of life.***
+1. [Project Master Specification](docs/01_PROJECT_MASTER_SPECIFICATION.md)
+2. [Architecture and Tech Stack](docs/02_ARCHITECTURE_AND_TECH_STACK.md)
+3. [Implementation Status](docs/03_IMPLEMENTATION_STATUS.md)
+4. [Development History](docs/04_DEVELOPMENT_HISTORY.md)
+5. [Codex Development Guidelines](docs/05_CODEX_DEVELOPMENT_GUIDELINES.md)
+6. [Roadmap and Next Milestones](docs/06_ROADMAP_AND_NEXT_MILESTONES.md)
+7. [Environment and Setup Guide](docs/07_ENVIRONMENT_AND_SETUP_GUIDE.md)
+8. [Codex Start Here](docs/08_CODEX_START_HERE.md)
 
+## Backend quick start
 
-
-***Ahead is a portfolio-level full-stack project designed to transform scattered personal information into structured context and useful action.***
-
-
-
-***The long-term vision is to connect:***
-
-
-
-***- Tasks***
-
-***- Deadlines***
-
-***- Events***
-
-***- Routines***
-
-***- Reminders***
-
-***- Documents***
-
-***- Conversations***
-
-***- Personal context***
-
-***- Planning***
-
-***- Recommendations***
-
-***- Behavioral insights***
-
-
-
-***The project will be developed incrementally with a focus on:***
-
-
-
-***- Reliability***
-
-***- Privacy***
-
-***- Validation***
-
-***- Clear architecture***
-
-***- Testing***
-
-***- Explainability***
-
-***- Professional Git and GitHub practices***
-
-
-
-***## Planned Technology Stack***
-
-
-
-***- Frontend: Flutter***
-
-***- Backend: Python and FastAPI***
-
-***- Database: PostgreSQL***
-
-***- Authentication and hosting support: Supabase***
-
-***- AI integration: Structured LLM outputs with backend validation***
-
-
-
-***## Current Status***
-
-
-
-***Project setup phase.***
-
-
-
-***No application functionality has been implemented yet.***
-
+See [Environment and Setup Guide](docs/07_ENVIRONMENT_AND_SETUP_GUIDE.md) for prerequisites, environment variables, migrations and test commands. Never commit `.env` or secrets.

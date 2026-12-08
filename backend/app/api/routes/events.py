@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -11,6 +13,12 @@ router = APIRouter(
     prefix="/events",
     tags=["events"],
 )
+
+
+def _utc_datetime(value: datetime) -> datetime:
+    if value.tzinfo is None or value.utcoffset() is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
 
 
 @router.post("/", response_model=EventResponse)
@@ -97,10 +105,25 @@ def update_event(
         exclude_unset=True,
     )
 
+    final_starts_at = update_data.get("starts_at", event.starts_at)
+    final_ends_at = update_data.get("ends_at", event.ends_at)
+    if (
+        final_ends_at is not None
+        and _utc_datetime(final_ends_at) <= _utc_datetime(final_starts_at)
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="ends_at must be later than starts_at",
+        )
+
     for field, value in update_data.items():
         setattr(event, field, value)
 
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(event)
 
     return event

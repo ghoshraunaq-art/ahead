@@ -1,0 +1,44 @@
+# Ahead — Architecture and Tech Stack
+
+## Current architecture
+
+The committed backend is a Python modular monolith: FastAPI routes call application services and SQLAlchemy models, with Pydantic schemas at the API boundary and PostgreSQL configured through `DATABASE_URL`. Alembic tracks schema changes. FastAPI is assembled in `backend/app/main.py`; there is no microservice or message-queue architecture.
+
+## Module responsibilities
+
+- `app/api/routes`: HTTP endpoints and request/response orchestration.
+- `app/api/dependencies.py`: authenticated-user dependency.
+- `app/schemas`: Pydantic request and response contracts.
+- `app/models`: SQLAlchemy entities and association tables.
+- `app/services`: context intelligence, goal intelligence, recommendations, availability, task dependencies, scheduling, allocation and daily-planning orchestration.
+- `app/core`: settings, password/JWT security and time helpers.
+- `app/db`: SQLAlchemy base, engine/session and dependency wiring.
+- `migrations/versions`: Alembic schema history.
+
+## Data model
+
+The committed model set includes User, UserProfile, UserPreferences, Task, Event, Reminder, ContextItem, Goal, Resource, UserAvailabilityWindow and TaskDependency, plus association models TaskContext, EventContext, ReminderContext, ResourceContext, GoalContext and GoalTask. User-owned records are scoped in API queries. Review each model and migration before altering relationships; the current migration chain is authoritative.
+
+## API architecture
+
+Routes are mounted without a global version prefix. Main resource prefixes are `/auth`, `/tasks`, `/events`, `/goals`, `/reminders`, `/resources`, `/context`, `/availability`, `/profile` and `/preferences`; planning and intelligence endpoints use `/planning` and `/intelligence`. `GET /health` and `/` are also mounted. The exact route decorators are in `backend/app/api/routes/` and should be checked before relying on this summary.
+
+## Authentication and security
+
+Authentication uses password hashing via `pwdlib`/Argon2 and signed JWT access tokens via PyJWT, with bearer auth and per-user data scoping. Settings are loaded by Pydantic Settings from environment and `.env`. `DATABASE_URL` is required. The checked-in development JWT default is prohibited outside development; configure a unique `JWT_SECRET_KEY` for staging or production. Never commit `.env` or copy secret values into documentation.
+
+## Time and scheduling
+
+User timezone is stored on the user and validated through `ZoneInfo` in relevant code. Aware instants are normalized to UTC by shared helpers; local planning dates are converted into timezone-aware UTC day bounds that handle ambiguous and nonexistent midnights. The daily overview combines context, availability and deterministic task planning. Inspect `core/time.py`, availability and planning services before changing temporal contracts.
+
+## AI boundary
+
+There is no LLM provider integration, prompt pipeline or model output validation layer in the committed implementation. Current recommendation, context-intelligence and planning behavior is deterministic application logic. If AI is added, it must not write directly to the database or bypass schema validation, business rules and user confirmation where needed.
+
+## Flutter
+
+Flutter is an original MVP requirement, but `frontend/` currently has no tracked Flutter project files. Its implementation is sequenced later in the current roadmap; the reason for that order is pending confirmation. The client must use the API and must not access the database directly. Setup and the first UI milestone are tracked in [Roadmap](06_ROADMAP_AND_NEXT_MILESTONES.md).
+
+## Dependencies
+
+The backend pins production dependencies in `backend/requirements.txt`; development requirements include pytest. The committed stack includes FastAPI, SQLAlchemy 2, Pydantic 2, Alembic, psycopg 3, PyJWT and pwdlib. Confirm exact versions in those files before environment upgrades.
