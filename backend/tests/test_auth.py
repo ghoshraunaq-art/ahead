@@ -149,6 +149,38 @@ def test_registration_rejects_invalid_email_and_short_password(
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize("timezone_name", ["UTC", "Asia/Kolkata"])
+def test_registration_accepts_valid_iana_timezones(client, timezone_name):
+    email = f"timezone-{timezone_name.replace('/', '-')}@example.com"
+    response = client.post(
+        "/auth/register",
+        json={
+            **registration_payload(email),
+            "timezone": timezone_name,
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["timezone"] == timezone_name
+
+
+@pytest.mark.parametrize("timezone_name", ["Invalid/Timezone", ""])
+def test_registration_rejects_invalid_or_blank_iana_timezone(
+    client,
+    timezone_name,
+):
+    email = f"invalid-timezone-{len(timezone_name)}@example.com"
+    response = client.post(
+        "/auth/register",
+        json={
+            **registration_payload(email),
+            "timezone": timezone_name,
+        },
+    )
+
+    assert response.status_code == 422
+
+
 def test_login_returns_bearer_access_token_for_correct_credentials(client):
     register_user(client, "login@example.com")
 

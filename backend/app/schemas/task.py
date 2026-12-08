@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.core.time import normalize_optional_aware_datetime
+
 
 TaskStatus = Literal[
     "pending",
@@ -33,6 +35,11 @@ class TaskCreate(BaseModel):
         gt=0,
     )
 
+    @field_validator("due_at")
+    @classmethod
+    def normalize_due_at(cls, value: datetime | None) -> datetime | None:
+        return normalize_optional_aware_datetime(value, field_name="due_at")
+
     @field_validator("title")
     @classmethod
     def validate_title(cls, value: str) -> str:
@@ -59,6 +66,11 @@ class TaskUpdate(BaseModel):
         strict=True,
         gt=0,
     )
+
+    @field_validator("due_at")
+    @classmethod
+    def normalize_due_at(cls, value: datetime | None) -> datetime | None:
+        return normalize_optional_aware_datetime(value, field_name="due_at")
 
     @field_validator("title")
     @classmethod

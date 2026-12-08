@@ -2,6 +2,11 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.core.time import (
+    normalize_aware_datetime,
+    normalize_optional_aware_datetime,
+)
+
 
 class EventCreate(BaseModel):
     title: str = Field(
@@ -22,16 +27,15 @@ class EventCreate(BaseModel):
 
         return value
 
-    @field_validator("starts_at", "ends_at")
+    @field_validator("starts_at")
     @classmethod
-    def validate_timezone(cls, value: datetime | None) -> datetime | None:
-        if value is None:
-            return None
+    def normalize_starts_at(cls, value: datetime) -> datetime:
+        return normalize_aware_datetime(value, field_name="starts_at")
 
-        if value.tzinfo is None or value.utcoffset() is None:
-            raise ValueError("Datetime must include timezone information")
-
-        return value
+    @field_validator("ends_at")
+    @classmethod
+    def normalize_ends_at(cls, value: datetime | None) -> datetime | None:
+        return normalize_optional_aware_datetime(value, field_name="ends_at")
 
     @model_validator(mode="after")
     def validate_event_times(self):
@@ -64,16 +68,17 @@ class EventUpdate(BaseModel):
 
         return value
 
-    @field_validator("starts_at", "ends_at")
+    @field_validator("starts_at")
     @classmethod
-    def validate_timezone(cls, value: datetime | None) -> datetime | None:
+    def normalize_starts_at(cls, value: datetime | None) -> datetime:
         if value is None:
-            return None
+            raise ValueError("starts_at cannot be null")
+        return normalize_aware_datetime(value, field_name="starts_at")
 
-        if value.tzinfo is None or value.utcoffset() is None:
-            raise ValueError("Datetime must include timezone information")
-
-        return value
+    @field_validator("ends_at")
+    @classmethod
+    def normalize_ends_at(cls, value: datetime | None) -> datetime | None:
+        return normalize_optional_aware_datetime(value, field_name="ends_at")
 
 
 class EventResponse(BaseModel):

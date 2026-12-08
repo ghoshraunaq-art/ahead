@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.core.time import normalize_aware_datetime
+
 
 ReminderStatus = Literal[
     "pending",
@@ -32,11 +34,8 @@ class ReminderCreate(BaseModel):
 
     @field_validator("remind_at")
     @classmethod
-    def validate_timezone(cls, value: datetime) -> datetime:
-        if value.tzinfo is None or value.utcoffset() is None:
-            raise ValueError("Datetime must include timezone information")
-
-        return value
+    def normalize_remind_at(cls, value: datetime) -> datetime:
+        return normalize_aware_datetime(value, field_name="remind_at")
 
 
 class ReminderUpdate(BaseModel):
@@ -64,14 +63,11 @@ class ReminderUpdate(BaseModel):
 
     @field_validator("remind_at")
     @classmethod
-    def validate_timezone(cls, value: datetime | None) -> datetime | None:
+    def normalize_remind_at(cls, value: datetime | None) -> datetime:
         if value is None:
-            return None
+            raise ValueError("remind_at cannot be null")
 
-        if value.tzinfo is None or value.utcoffset() is None:
-            raise ValueError("Datetime must include timezone information")
-
-        return value
+        return normalize_aware_datetime(value, field_name="remind_at")
 
 
 class ReminderResponse(BaseModel):

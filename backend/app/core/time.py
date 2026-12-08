@@ -6,6 +6,26 @@ def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def normalize_aware_datetime(
+    value: datetime,
+    *,
+    field_name: str,
+) -> datetime:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError(f"{field_name} must include timezone information")
+    return value.astimezone(timezone.utc)
+
+
+def normalize_optional_aware_datetime(
+    value: datetime | None,
+    *,
+    field_name: str,
+) -> datetime | None:
+    if value is None:
+        return None
+    return normalize_aware_datetime(value, field_name=field_name)
+
+
 def _local_day_boundary_utc(
     local_date: date,
     user_timezone: ZoneInfo,
