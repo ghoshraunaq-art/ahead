@@ -28,7 +28,7 @@
 
 ## Git and review
 
-- Start from a clean or understood working tree. This handover's working tree contains the Slice 5 authorization audit/test changes and the pre-existing final-newline-only modification in `backend/tests/test_auth.py`; inspect and preserve both until the owner resolves them.
+- Start from a clean or understood working tree. Slice 5 is committed and pushed in `a782948`. The current working tree contains Slice 6 reliability/security/quality changes and the preserved pre-existing final-newline-only modification in `backend/tests/test_auth.py`; exclude that newline-only file from Slice 6.
 - Use a focused branch/commit per milestone as appropriate. Review `git diff` and status before commit.
 - Do not rewrite history, force push, or push unreviewed work.
 - Distinguish committed behavior from uncommitted changes and from plans in every status report.

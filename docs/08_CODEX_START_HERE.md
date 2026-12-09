@@ -7,10 +7,10 @@ Ahead is a FastAPI/SQLAlchemy modular-monolith backend with authenticated, user-
 ## Git snapshot
 
 - Branch: `main`, tracking `origin/main`.
-- Current committed head: `a1cfac0` — `feat: configure secure CORS for web clients` (2026-12-08).
+- Current committed head: `a782948` — `test: verify cross-user authorization isolation`; Slice 5 is committed and pushed.
 - Event PATCH interval validation, rollback handling and dedicated tests are committed in `backend/tests/test_events.py`.
-- Slice 4 CORS is committed. Slice 5 adds an authorization audit, docs and a regression test in the working tree. The pre-existing final-newline-only change in `backend/tests/test_auth.py` is preserved and excluded from Slice 5.
-- Verified on 2026-12-08 from `backend/` using `.venv/Scripts/python.exe`: Slice 5 focused group 107 passed (including the new authorization test); full backend suite 260 passed. Both runs reported two dependency deprecation warnings. Tests use isolated SQLite fixtures; PostgreSQL, production deployment and real frontend origins were not verified.
+- Slice 4 CORS and Slice 5 authorization audit/tests are committed. Slice 6 reliability/security/quality hardening is in the working tree. The pre-existing final-newline-only change in `backend/tests/test_auth.py` is preserved and excluded.
+- Verified on 2026-12-09 from `backend/` using `.venv/Scripts/python.exe`: Slice 6 focused group 114 passed; full backend suite 266 passed. Both runs reported two dependency deprecation warnings. Tests use isolated SQLite fixtures; PostgreSQL, production deployment and real frontend origins were not verified. Slice 5's 260-pass result is recorded in the implementation status.
 - Git history is the authoritative milestone record; see [Development History](04_DEVELOPMENT_HISTORY.md).
 
 ## Read next
@@ -35,11 +35,11 @@ scripts/              present; inspect contents before use
 README.md
 ```
 
-Key migrations are the baseline schema, password hash, profile/preferences, resources/goals and task dependencies/availability revisions. Check `backend/migrations/versions/` and `alembic history` for exact current revision ancestry before changing the database.
+Key migrations are the baseline schema, password hash, profile/preferences, resources/goals and task dependencies/availability revisions. Their static head is `b83e91d4c6a2`; the applied PostgreSQL revision has not been verified. The `ahead_test` database exists but has not been used for migration verification. Do not run Alembic or database-changing commands without separate approval.
 
 ## Next milestone decision
 
-The Event PATCH and documentation handover are committed, and Slice 4 CORS is committed in `a1cfac0`. Slice 5 authorization audit and regression coverage are complete in the working tree and await review. Before selecting another implementation milestone, confirm sequencing for the original MVP requirements of Flutter and structured AI input. Their later order is pending confirmation; neither requirement is removed from scope.
+Slices 3–5 are committed through `a782948`. Non-database Slice 6 error privacy, logging and OpenAPI checks are implemented and verified; static query and transaction review findings are recorded. PostgreSQL/Alembic verification remains pending separate approval. Flutter and structured AI input remain original MVP requirements; their sequencing awaits product confirmation.
 
 ## Working rule
 

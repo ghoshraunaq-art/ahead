@@ -2,7 +2,7 @@
 
 ## Milestones
 
-Git history shows repository setup on 2026-09-15, initial FastAPI structure, configuration and database foundation, domain CRUD/context links in late September and early October, deterministic context intelligence/planning/recommendations in October, then migrations/authentication/profile/preferences/resources/goals from 2026-11-27 through 2026-11-30. Planning hardening added goal-aware intelligence, dependencies, availability, scheduling and allocation from 2026-11-30 through 2026-12-03. Later committed slices completed Event PATCH correctness and the documentation handover (`91133e4`), then configurable CORS for web clients (`a1cfac0`, 2026-12-08).
+Git history shows repository setup on 2026-09-15, initial FastAPI structure, configuration and database foundation, domain CRUD/context links in late September and early October, deterministic context intelligence/planning/recommendations in October, then migrations/authentication/profile/preferences/resources/goals from 2026-11-27 through 2026-11-30. Planning hardening added goal-aware intelligence, dependencies, availability, scheduling and allocation from 2026-11-30 through 2026-12-03. Later committed slices completed Event PATCH correctness and the documentation handover (`91133e4`), configurable CORS for web clients (`a1cfac0`), and authorization isolation regression coverage (`a782948`). Slice 6 is the current uncommitted backend hardening milestone.
 
 ## Commit history
 
@@ -57,7 +57,7 @@ Use `git log --oneline --reverse` as the source of truth for future updates.
 
 ## Original handover Git snapshot
 
-At the original documentation handover: branch `main`, tracking `origin/main`, committed `HEAD` and remote-tracking ref both `ba9ebff`; the working tree had edits in `backend/app/api/routes/events.py` and `backend/tests/test_auth.py`. Slice 3 was later committed as `91133e4`, and Slice 4 as `a1cfac0`. Consult `git status` and `git log` for live state.
+At the original documentation handover: branch `main`, tracking `origin/main`, committed `HEAD` and remote-tracking ref both `ba9ebff`; the working tree had edits in `backend/app/api/routes/events.py` and `backend/tests/test_auth.py`. Slice 3 was later committed as `91133e4`, Slice 4 as `a1cfac0`, and Slice 5 as `a782948`. The current Slice 6 working tree retains only the intentional final-newline modification in `backend/tests/test_auth.py` from earlier work; consult `git status` and `git log` for live state.
 
 ## Outstanding work
 

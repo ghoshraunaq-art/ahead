@@ -13,7 +13,9 @@ This roadmap stages delivery based on repository state; it does not remove the o
 
 - Configurable CORS for the approved hybrid Flutter Web/mobile and FastAPI deployment is implemented and locally tested; no reverse proxy or actual deployment origins are configured.
 - Slice 5 authorization and user-isolation audit completed: existing route ownership checks and cross-resource relationship checks were reviewed; request-supplied owner IDs are covered by a regression test. No route code change or schema change was needed.
+- Slice 6 is hardening API error privacy, operational logging, OpenAPI regression coverage, and documenting static query/transaction review findings. PostgreSQL migration verification remains pending; do not claim it is complete from SQLite tests.
 - Verify clean database creation and upgrade from the current migration head against a disposable local PostgreSQL database.
+- The `ahead_test` database has been created but not used for migrations. Run this verification only after separate authorization; SQLite test results do not verify PostgreSQL behavior.
 - Review API contracts, validation, isolation and failure/rollback behavior across resource routes.
 - Document supported configuration and actual runtime/test commands; add deployment practices only when deployment is chosen.
 
@@ -47,4 +49,4 @@ This roadmap stages delivery based on repository state; it does not remove the o
 
 ## After this slice
 
-Event PATCH and handover are committed; CORS is committed in `a1cfac0`; Slice 5 authorization review and tests are complete in the current working tree. Do not begin another implementation milestone until the product owner confirms the sequencing of Flutter and structured AI input, both retained as original MVP requirements.
+Event PATCH, handover, CORS and Slice 5 authorization are committed through `a782948`. The non-database Slice 6 hardening work is implemented and verified in the current working tree. PostgreSQL migration verification against the separately created `ahead_test` database remains pending separate approval. Flutter and structured AI input remain original MVP requirements; their sequencing is still pending product confirmation.
