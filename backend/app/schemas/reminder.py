@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.time import normalize_aware_datetime
+from app.schemas.types import UTCResponseDateTime
 
 
 ReminderStatus = Literal[
@@ -75,8 +76,8 @@ class ReminderResponse(BaseModel):
     user_id: int
     title: str
     message: str | None
-    remind_at: datetime
+    remind_at: UTCResponseDateTime
     status: str
-    created_at: datetime
+    created_at: UTCResponseDateTime
 
     model_config = ConfigDict(from_attributes=True)

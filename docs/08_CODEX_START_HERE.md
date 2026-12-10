@@ -2,15 +2,16 @@
 
 ## Current state
 
-Ahead is a FastAPI/SQLAlchemy modular-monolith backend with authenticated, user-scoped APIs and deterministic context intelligence, recommendations, timezone-aware availability, task scheduling and daily planning. PostgreSQL is configured through environment settings and schema changes use Alembic. Flutter and structured AI input are original MVP requirements that are not implemented; their later sequencing is pending confirmation. There is no completed LLM integration.
+Ahead is a FastAPI/SQLAlchemy modular-monolith backend with authenticated, user-scoped APIs and deterministic context intelligence, recommendations, timezone-aware availability, task scheduling and daily planning. PostgreSQL is configured through environment settings and schema changes use Alembic. Flutter and structured AI input are original MVP requirements that are not implemented. Flutter foundation is the next approved major milestone; structured AI input remains in scope and its sequencing is pending product confirmation. There is no completed LLM integration.
 
 ## Git snapshot
 
 - Branch: `main`, tracking `origin/main`.
-- Current committed head: `a782948` — `test: verify cross-user authorization isolation`; Slice 5 is committed and pushed.
+- The latest completed backend baseline includes `8a980a2` — `feat: harden backend error handling and observability`; the pre-Flutter hardening milestone is included in current Git history. Use `git log -5 --oneline` for the exact live head.
 - Event PATCH interval validation, rollback handling and dedicated tests are committed in `backend/tests/test_events.py`.
-- Slice 4 CORS and Slice 5 authorization audit/tests are committed. Slice 6 reliability/security/quality hardening is in the working tree. The pre-existing final-newline-only change in `backend/tests/test_auth.py` is preserved and excluded.
-- Verified on 2026-12-09 from `backend/` using `.venv/Scripts/python.exe`: Slice 6 focused group 114 passed; full backend suite 266 passed. Both runs reported two dependency deprecation warnings. Tests use isolated SQLite fixtures; PostgreSQL, production deployment and real frontend origins were not verified. Slice 5's 260-pass result is recorded in the implementation status.
+- Slice 4 CORS, Slice 5 authorization and Slice 6 reliability/security/quality hardening are committed. The pre-existing final-newline-only change in `backend/tests/test_auth.py` is preserved and excluded.
+- On 2026-12-10, the focused configuration, datetime, event, daily-planning, CORS, auth and authorization group passed 106 tests; the full backend suite passed 280 tests. Both runs reported two dependency deprecation warnings. Backend test fixtures use SQLite.
+- PostgreSQL migrations and application smoke verification were completed against `ahead_test`: migrations through `b83e91d4c6a2`, `SessionLocal` connection, registration/persistence, login and authenticated `/auth/me`. Other domain/planning routes are not claimed as PostgreSQL-verified. No production deployment is configured.
 - Git history is the authoritative milestone record; see [Development History](04_DEVELOPMENT_HISTORY.md).
 
 ## Read next
@@ -35,11 +36,11 @@ scripts/              present; inspect contents before use
 README.md
 ```
 
-Key migrations are the baseline schema, password hash, profile/preferences, resources/goals and task dependencies/availability revisions. Their static head is `b83e91d4c6a2`; the applied PostgreSQL revision has not been verified. The `ahead_test` database exists but has not been used for migration verification. Do not run Alembic or database-changing commands without separate approval.
+Key migrations are the baseline schema, password hash, profile/preferences, resources/goals and task dependencies/availability revisions. The chain was applied to `ahead_test` through `b83e91d4c6a2`; do not repeat those migrations. Review the Environment and Setup Guide before adopting any existing database schema. Confirm the exact `DATABASE_URL` target before future database operations.
 
 ## Next milestone decision
 
-Slices 3–5 are committed through `a782948`. Non-database Slice 6 error privacy, logging and OpenAPI checks are implemented and verified; static query and transaction review findings are recorded. PostgreSQL/Alembic verification remains pending separate approval. Flutter and structured AI input remain original MVP requirements; their sequencing awaits product confirmation.
+The backend hardening milestone is complete. The next approved major milestone is the Flutter foundation and API client, followed by a daily planning workflow. Preserve structured AI input as an original MVP requirement; its sequencing is pending product confirmation. Do not repeat completed JWT, temporal, Event PATCH, CORS, authorization, migration or authentication smoke verification unless a concrete regression is found.
 
 ## Working rule
 

@@ -6,6 +6,7 @@ from app.core.time import (
     normalize_aware_datetime,
     normalize_optional_aware_datetime,
 )
+from app.schemas.types import UTCResponseDateTime
 
 
 class EventCreate(BaseModel):
@@ -86,8 +87,8 @@ class EventResponse(BaseModel):
     user_id: int
     title: str
     description: str | None
-    starts_at: datetime
-    ends_at: datetime | None
-    created_at: datetime
+    starts_at: UTCResponseDateTime
+    ends_at: UTCResponseDateTime | None
+    created_at: UTCResponseDateTime
 
     model_config = ConfigDict(from_attributes=True)

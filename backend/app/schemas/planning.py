@@ -1,7 +1,9 @@
-from datetime import date, datetime
+from datetime import date
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas.types import UTCResponseDateTime
 
 
 class PlanningContextItem(BaseModel):
@@ -19,7 +21,7 @@ class PlannedTask(BaseModel):
     description: str | None
     status: str
     priority: str
-    due_at: datetime | None
+    due_at: UTCResponseDateTime | None
     context: list[PlanningContextItem] = []
 
 
@@ -27,8 +29,8 @@ class PlannedEvent(BaseModel):
     id: int
     title: str
     description: str | None
-    starts_at: datetime
-    ends_at: datetime | None
+    starts_at: UTCResponseDateTime
+    ends_at: UTCResponseDateTime | None
     context: list[PlanningContextItem] = []
 
 
@@ -36,7 +38,7 @@ class PlannedReminder(BaseModel):
     id: int
     title: str
     message: str | None
-    remind_at: datetime
+    remind_at: UTCResponseDateTime
     status: str
     context: list[PlanningContextItem] = []
 

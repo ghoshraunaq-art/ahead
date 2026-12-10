@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict
 
 from app.schemas.goal_intelligence import GoalIntelligenceSummary
@@ -11,11 +9,12 @@ from app.schemas.task_allocation import (
     UnscheduledTaskAllocation,
 )
 from app.schemas.task_scheduling import TaskSchedulingResponse, TaskSchedulingResult
+from app.schemas.types import UTCResponseDateTime
 
 
 class DailyPlanningInterval(BaseModel):
-    starts_at: datetime
-    ends_at: datetime
+    starts_at: UTCResponseDateTime
+    ends_at: UTCResponseDateTime
 
 
 class DailyPlanningTaskResult(BaseModel):
@@ -25,7 +24,7 @@ class DailyPlanningTaskResult(BaseModel):
 
 
 class DailyPlanningOrchestratorResponse(DailyPlanningResponse):
-    generated_at: datetime
+    generated_at: UTCResponseDateTime
     free_intervals: list[DailyPlanningInterval]
     task_results: list[DailyPlanningTaskResult]
     task_scheduling: TaskSchedulingResponse

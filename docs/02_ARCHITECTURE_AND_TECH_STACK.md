@@ -31,11 +31,15 @@ Flutter Web and Flutter mobile use the same FastAPI REST backend. Frontend and b
 
 ## Authentication and security
 
-Authentication uses password hashing via `pwdlib`/Argon2 and signed JWT access tokens via PyJWT. `get_current_user` verifies the bearer token, resolves its subject to an existing user, and supplies that user to protected routes. User-owned creates assign ownership from this dependency; reads, updates and deletes scope queries by its ID rather than a request-supplied owner ID. Relationship endpoints verify that both the parent and related records belong to that user, and relationship reads filter returned records by owner. Cross-user and missing resource IDs return the same not-found response. Profile and preference schemas reject extra owner fields; other create/update schemas do not use caller-supplied `user_id` values. Settings are loaded by Pydantic Settings from environment and `.env`. `DATABASE_URL` is required. The checked-in development JWT default is prohibited outside development; configure a unique `JWT_SECRET_KEY` for staging or production. Never commit `.env` or copy secret values into documentation.
+Authentication uses password hashing via `pwdlib`/Argon2 and signed JWT access tokens via PyJWT. `get_current_user` verifies the bearer token, resolves its subject to an existing user, and supplies that user to protected routes. User-owned creates assign ownership from this dependency; reads, updates and deletes scope queries by its ID rather than a request-supplied owner ID. Relationship endpoints verify that both the parent and related records belong to that user, and relationship reads filter returned records by owner. Cross-user and missing resource IDs return the same not-found response. Profile and preference schemas reject extra owner fields; other create/update schemas do not use caller-supplied `user_id` values. Settings are loaded by Pydantic Settings from environment and `.env`. `DATABASE_URL` is required. Outside development, `JWT_SECRET_KEY` must be a non-placeholder value of at least 32 bytes; HS256 is the supported algorithm and token lifetime must be positive. Never commit `.env` or copy secret values into documentation.
 
 ## Time and scheduling
 
-User timezone is stored on the user and validated through `ZoneInfo` in relevant code. Aware instants are normalized to UTC by shared helpers; local planning dates are converted into timezone-aware UTC day bounds that handle ambiguous and nonexistent midnights. The daily overview combines context, availability and deterministic task planning. Inspect `core/time.py`, availability and planning services before changing temporal contracts.
+User timezone is stored on the user and validated through `ZoneInfo` in relevant code. Aware instants are normalized to UTC by shared helpers; local planning dates are converted into timezone-aware UTC day bounds that handle ambiguous and nonexistent midnights. Response schemas serialize persisted instants as aware UTC values, interpreting naive SQLite-loaded values as UTC because Ahead writes normalized UTC instants. The daily overview combines context, availability and deterministic task planning. Inspect `core/time.py`, availability and planning services before changing temporal contracts.
+
+## PostgreSQL verification
+
+The five Alembic revisions were applied to the dedicated `ahead_test` database through `b83e91d4c6a2`. PostgreSQL application verification covered SQLAlchemy `SessionLocal`, registration/persistence, login and authenticated `/auth/me`. Other domain and planning routes remain covered by SQLite tests and are not claimed as PostgreSQL-verified. The API engine is constructed from settings at import; startup and `/health` do not establish a database connection.
 
 ## AI boundary
 
@@ -43,7 +47,7 @@ There is no LLM provider integration, prompt pipeline or model output validation
 
 ## Flutter
 
-Flutter is an original MVP requirement, but `frontend/` currently has no tracked Flutter project files. Its implementation is sequenced later in the current roadmap; the reason for that order is pending confirmation. Both Flutter Web and mobile must use the API and must not access the database directly. The supported deployment options and first UI milestone are tracked in [Roadmap](06_ROADMAP_AND_NEXT_MILESTONES.md).
+Flutter is an original MVP requirement, but `frontend/` currently has no tracked Flutter project files. The approved next major milestone is the Flutter foundation. Both Flutter Web and mobile must use the API and must not access the database directly. Structured AI input also remains an MVP requirement; its sequencing relative to the first client workflow is pending product confirmation. The supported deployment options and first UI milestone are tracked in [Roadmap](06_ROADMAP_AND_NEXT_MILESTONES.md).
 
 ## Dependencies
 

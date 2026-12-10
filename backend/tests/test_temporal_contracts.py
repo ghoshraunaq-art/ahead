@@ -3,9 +3,9 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from pydantic import ValidationError
 
-from app.schemas.event import EventCreate, EventUpdate
+from app.schemas.event import EventCreate, EventResponse, EventUpdate
 from app.schemas.reminder import ReminderCreate, ReminderUpdate
-from app.schemas.task import TaskCreate, TaskUpdate
+from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
 
 
 UTC = timezone.utc
@@ -125,3 +125,33 @@ def test_reminder_update_rejects_explicit_null_but_omission_is_noop():
 
     omitted = ReminderUpdate(title="Renamed")
     assert "remind_at" not in omitted.model_dump(exclude_unset=True)
+
+
+def test_response_timestamps_are_aware_utc_for_sqlite_and_offset_values():
+    naive_sqlite_timestamp = datetime(2035, 1, 1, 12)
+    event = EventResponse(
+        id=1,
+        user_id=2,
+        title="Event",
+        description=None,
+        starts_at=naive_sqlite_timestamp,
+        ends_at=datetime(2035, 1, 1, 13, tzinfo=OFFSET),
+        created_at=naive_sqlite_timestamp,
+    )
+    task = TaskResponse(
+        id=3,
+        user_id=2,
+        title="Task",
+        description=None,
+        status="pending",
+        priority="normal",
+        due_at=naive_sqlite_timestamp,
+        estimated_duration_minutes=None,
+        created_at=naive_sqlite_timestamp,
+    )
+
+    assert event.starts_at == datetime(2035, 1, 1, 12, tzinfo=UTC)
+    assert event.ends_at == datetime(2035, 1, 1, 7, 30, tzinfo=UTC)
+    assert event.created_at == datetime(2035, 1, 1, 12, tzinfo=UTC)
+    assert task.due_at == datetime(2035, 1, 1, 12, tzinfo=UTC)
+    assert task.created_at == datetime(2035, 1, 1, 12, tzinfo=UTC)

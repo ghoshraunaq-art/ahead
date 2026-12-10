@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.time import normalize_optional_aware_datetime
+from app.schemas.types import UTCResponseDateTime
 
 
 TaskStatus = Literal[
@@ -93,8 +94,8 @@ class TaskResponse(BaseModel):
     description: str | None
     status: str
     priority: str
-    due_at: datetime | None
+    due_at: UTCResponseDateTime | None
     estimated_duration_minutes: int | None
-    created_at: datetime
+    created_at: UTCResponseDateTime
 
     model_config = ConfigDict(from_attributes=True)

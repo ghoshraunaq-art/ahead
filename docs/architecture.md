@@ -72,3 +72,7 @@
 
 ***AI must not directly write to the database.***
 
+### Current backend boundary
+
+The application constructs its SQLAlchemy engine from Pydantic Settings at import time and obtains request-scoped sessions through `get_db()`. Startup and the static health route do not probe PostgreSQL. Datetime inputs representing instants are normalized to UTC; response schemas emit aware UTC timestamps. PostgreSQL remains the primary database, while the regular backend test fixtures use isolated SQLite databases.
+

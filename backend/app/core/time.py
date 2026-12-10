@@ -26,6 +26,18 @@ def normalize_optional_aware_datetime(
     return normalize_aware_datetime(value, field_name=field_name)
 
 
+def normalize_persisted_datetime_for_response(value: datetime) -> datetime:
+    """Serialize persisted instants consistently as aware UTC datetimes.
+
+    PostgreSQL returns timezone-aware values for ``DateTime(timezone=True)``.
+    SQLite drops timezone metadata, but Ahead writes these values in UTC, so a
+    naive value read from the SQLite test database is interpreted as UTC here.
+    """
+    if value.tzinfo is None or value.utcoffset() is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
 def _local_day_boundary_utc(
     local_date: date,
     user_timezone: ZoneInfo,

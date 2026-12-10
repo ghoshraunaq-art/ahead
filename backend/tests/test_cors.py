@@ -10,7 +10,7 @@ from app.main import create_app
 def cors_settings(monkeypatch):
     monkeypatch.setenv("APP_ENV", "test")
     monkeypatch.setenv("DATABASE_URL", "sqlite://")
-    monkeypatch.setenv("JWT_SECRET_KEY", "cors-test-secret")
+    monkeypatch.setenv("JWT_SECRET_KEY", "cors-test-secret-key-0000000000000000")
     monkeypatch.setenv(
         "CORS_ALLOWED_ORIGINS",
         "https://web.example.test,http://localhost:54321",

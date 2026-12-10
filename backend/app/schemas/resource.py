@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import AnyUrl, BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.types import UTCResponseDateTime
+
 
 ResourceType = Literal["document", "link", "note", "reference", "other"]
 
@@ -57,7 +59,7 @@ class ResourceResponse(BaseModel):
     resource_type: str
     uri: str | None
     content: str | None
-    created_at: object
-    updated_at: object
+    created_at: UTCResponseDateTime
+    updated_at: UTCResponseDateTime
 
     model_config = ConfigDict(from_attributes=True)

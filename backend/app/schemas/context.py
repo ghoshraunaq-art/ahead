@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.types import UTCResponseDateTime
+
 
 ContextType = Literal[
     "fact",
@@ -76,7 +78,7 @@ class ContextResponse(BaseModel):
     value: str
     source: str
     extra_data: dict | None
-    created_at: object
-    updated_at: object
+    created_at: UTCResponseDateTime
+    updated_at: UTCResponseDateTime
 
     model_config = ConfigDict(from_attributes=True)

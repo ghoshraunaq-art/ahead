@@ -1,7 +1,8 @@
-from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.types import UTCResponseDateTime
 
 
 RecommendationPriority = Literal["high", "normal", "low"]
@@ -18,7 +19,7 @@ class Recommendation(BaseModel):
 
 
 class RecommendationResponse(BaseModel):
-    generated_at: datetime
+    generated_at: UTCResponseDateTime
     timezone: str
     recommendations: list[Recommendation]
 

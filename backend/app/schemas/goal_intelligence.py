@@ -1,7 +1,9 @@
-from datetime import date, datetime
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas.types import UTCResponseDateTime
 
 
 GoalInsightCode = Literal[
@@ -60,7 +62,7 @@ class GoalIntelligenceSummary(BaseModel):
 
 
 class GoalIntelligenceResponse(BaseModel):
-    generated_at: datetime
+    generated_at: UTCResponseDateTime
     timezone: str
     goals: list[GoalIntelligenceSummary]
 

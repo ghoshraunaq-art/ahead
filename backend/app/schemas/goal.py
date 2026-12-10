@@ -1,7 +1,9 @@
-from datetime import date, datetime
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.schemas.types import UTCResponseDateTime
 
 
 GoalStatus = Literal[
@@ -68,7 +70,7 @@ class GoalResponse(BaseModel):
     status: str
     target_date: date | None
     progress: int
-    created_at: datetime
-    updated_at: datetime
+    created_at: UTCResponseDateTime
+    updated_at: UTCResponseDateTime
 
     model_config = ConfigDict(from_attributes=True)

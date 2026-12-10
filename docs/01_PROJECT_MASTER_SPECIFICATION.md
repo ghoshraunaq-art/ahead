@@ -26,7 +26,7 @@ The intended users are people whose responsibilities and relevant information ar
 
 ## Direction and MVP boundary
 
-The original MVP requirements include user identity, personal context, tasks, events and deadlines, reminders, basic planning assistance, **structured AI input**, PostgreSQL persistence, a FastAPI backend and a **Flutter frontend**. Flutter and structured AI input are not implemented in the current repository. Their implementation has been sequenced later in the current roadmap; the reason for changing their order has not been confirmed and remains a product decision pending confirmation. This handover records implementation state and does not remove either requirement from the original MVP scope.
+The original MVP requirements include user identity, personal context, tasks, events and deadlines, reminders, basic planning assistance, **structured AI input**, PostgreSQL persistence, a FastAPI backend and a **Flutter frontend**. Flutter and structured AI input are not implemented in the current repository. The current approved next milestone is the Flutter foundation; the implementation order for structured AI input remains pending product confirmation. This handover records implementation state and does not remove either requirement from the original MVP scope.
 
 The backend currently provides a substantial foundation beyond basic CRUD, including profiles, preferences, goals, resources, dependency-aware scheduling and deterministic recommendations. Its context associations connect selected domain entities; they are an initial foundation toward, not completion of, the broad cross-domain context/action system in the product vision.
 

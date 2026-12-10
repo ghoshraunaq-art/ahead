@@ -1,9 +1,10 @@
-from datetime import date, datetime
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
 from app.schemas.task_scheduling import UrgencyCategory
+from app.schemas.types import UTCResponseDateTime
 
 
 AllocationReasonCode = Literal[
@@ -19,8 +20,8 @@ class ScheduledTaskAllocation(BaseModel):
     status: str
     priority: str
     urgency_category: UrgencyCategory
-    starts_at: datetime
-    ends_at: datetime
+    starts_at: UTCResponseDateTime
+    ends_at: UTCResponseDateTime
     duration_minutes: int
     explanation: str
 
@@ -37,7 +38,7 @@ class UnscheduledTaskAllocation(BaseModel):
 class TaskAllocationResponse(BaseModel):
     schedule_date: date
     timezone: str
-    generated_at: datetime
+    generated_at: UTCResponseDateTime
     scheduled_tasks: list[ScheduledTaskAllocation]
     unscheduled_tasks: list[UnscheduledTaskAllocation]
 

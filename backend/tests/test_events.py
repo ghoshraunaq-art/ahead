@@ -112,6 +112,12 @@ def test_event_patch_validates_merged_interval_and_preserves_omitted_fields(
         json={"starts_at": datetime(2035, 1, 1, 11, tzinfo=timezone.utc).isoformat()},
     )
     assert start_only.status_code == 200
+    assert datetime.fromisoformat(
+        start_only.json()["starts_at"]
+    ).utcoffset() == timezone.utc.utcoffset(None)
+    assert datetime.fromisoformat(
+        start_only.json()["ends_at"]
+    ).utcoffset() == timezone.utc.utcoffset(None)
     assert stored_utc_datetime(
         datetime.fromisoformat(start_only.json()["starts_at"])
     ) == datetime(2035, 1, 1, 11, tzinfo=timezone.utc)

@@ -1,7 +1,9 @@
-from datetime import date, datetime
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas.types import UTCResponseDateTime
 
 
 UrgencyCategory = Literal[
@@ -43,8 +45,8 @@ class TaskSchedulingResult(BaseModel):
     unmet_prerequisites: list[UnmetPrerequisite]
     estimated_duration_minutes: int | None
     fits_available_time: bool | None
-    suggested_starts_at: datetime | None
-    suggested_ends_at: datetime | None
+    suggested_starts_at: UTCResponseDateTime | None
+    suggested_ends_at: UTCResponseDateTime | None
     scheduling_status: SchedulingStatus
     reason: str
     goal_associations: list[SchedulingGoalAssociation]
@@ -53,7 +55,7 @@ class TaskSchedulingResult(BaseModel):
 class TaskSchedulingResponse(BaseModel):
     schedule_date: date
     timezone: str
-    generated_at: datetime
+    generated_at: UTCResponseDateTime
     tasks: list[TaskSchedulingResult]
 
     model_config = ConfigDict(from_attributes=True)

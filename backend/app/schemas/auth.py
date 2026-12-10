@@ -1,7 +1,8 @@
-from datetime import datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+from app.schemas.types import UTCResponseDateTime
 
 
 class RegisterRequest(BaseModel):
@@ -38,6 +39,6 @@ class UserResponse(BaseModel):
     name: str
     email: str
     timezone: str
-    created_at: datetime
+    created_at: UTCResponseDateTime
 
     model_config = ConfigDict(from_attributes=True)

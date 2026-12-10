@@ -1,6 +1,6 @@
 # Ahead — Roadmap and Next Milestones
 
-This roadmap stages delivery based on repository state; it does not remove the original MVP requirements. The original MVP includes a FastAPI backend, PostgreSQL persistence, a Flutter frontend and structured AI input. Backend and PostgreSQL support are present in the repository; the Flutter client and structured AI input are not implemented. The reasons for sequencing Flutter and AI later have not been confirmed, so that scope/order decision remains pending confirmation.
+This roadmap stages delivery based on repository state; it does not remove the original MVP requirements. The original MVP includes a FastAPI backend, PostgreSQL persistence, a Flutter frontend and structured AI input. Backend and PostgreSQL support are present in the repository; the Flutter client and structured AI input are not implemented. The approved next major milestone is Flutter; sequencing of structured AI input relative to the first client workflow remains pending product confirmation.
 
 ## 1. Event PATCH and handover — committed and verified
 
@@ -13,13 +13,14 @@ This roadmap stages delivery based on repository state; it does not remove the o
 
 - Configurable CORS for the approved hybrid Flutter Web/mobile and FastAPI deployment is implemented and locally tested; no reverse proxy or actual deployment origins are configured.
 - Slice 5 authorization and user-isolation audit completed: existing route ownership checks and cross-resource relationship checks were reviewed; request-supplied owner IDs are covered by a regression test. No route code change or schema change was needed.
-- Slice 6 is hardening API error privacy, operational logging, OpenAPI regression coverage, and documenting static query/transaction review findings. PostgreSQL migration verification remains pending; do not claim it is complete from SQLite tests.
-- Verify clean database creation and upgrade from the current migration head against a disposable local PostgreSQL database.
-- The `ahead_test` database has been created but not used for migrations. Run this verification only after separate authorization; SQLite test results do not verify PostgreSQL behavior.
+- Slice 6 API error privacy, operational logging, OpenAPI regression coverage and static query/transaction review are complete in `8a980a2`.
+- PostgreSQL migration and schema verification were completed on `ahead_test` through `b83e91d4c6a2`. A process-scoped FastAPI smoke run verified `SessionLocal`, registration/persistence, login and authenticated `/auth/me` on 2026-12-10. Do not rerun these checks routinely.
+- Remaining PostgreSQL coverage for domain CRUD, associations and planning/intelligence routes is not a blocker to Flutter development; the existing test suite for those areas uses isolated SQLite.
+- Pre-Flutter hardening constrains JWT key strength/algorithm/lifetime, normalizes response instants to UTC, and asserts the planner's canonical `task_results` contract. Migration adoption instructions distinguish fresh databases from existing schemas.
 - Review API contracts, validation, isolation and failure/rollback behavior across resource routes.
 - Document supported configuration and actual runtime/test commands; add deployment practices only when deployment is chosen.
 
-## 3. Flutter MVP requirement — sequencing pending confirmation
+## 3. Flutter MVP requirement — next approved milestone
 
 - Install Flutter/Dart and platform tooling on Windows; create the Flutter app under `frontend/`.
 - Establish navigation, configuration, API client, secure token handling, error/loading states and a small UI test baseline.
@@ -47,6 +48,6 @@ This roadmap stages delivery based on repository state; it does not remove the o
 - Evaluate additional LLM capabilities only after a concrete user workflow exists; use structured outputs, backend validation and user confirmation for consequential actions. This does not remove or replace the original MVP requirement for structured AI input, whose implementation order remains pending confirmation (see milestone 6).
 - Add notification delivery, calendar/storage integrations, documents, voice or analytics only as scoped milestones with privacy and failure behavior defined.
 
-## After this slice
+## After this milestone
 
-Event PATCH, handover, CORS and Slice 5 authorization are committed through `a782948`. The non-database Slice 6 hardening work is implemented and verified in the current working tree. PostgreSQL migration verification against the separately created `ahead_test` database remains pending separate approval. Flutter and structured AI input remain original MVP requirements; their sequencing is still pending product confirmation.
+Event PATCH, handover, CORS, Slice 5 authorization and Slice 6 backend reliability work are committed. PostgreSQL migrations and the authentication/user persistence smoke flow have been verified on `ahead_test`; this is not a claim that every route or production deployment has been PostgreSQL-tested. The next approved major milestone is the Flutter foundation, followed by the first end-to-end daily planning workflow. Structured AI input remains an original MVP requirement; its sequencing is pending product confirmation.

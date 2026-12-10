@@ -708,5 +708,39 @@ def test_daily_planning_overview_uses_authenticated_user(client, test_database):
     second_result = client.get("/planning/overview", headers=second["headers"])
 
     assert first_result.status_code == second_result.status_code == 200
-    assert [task["id"] for task in first_result.json()["tasks"]] == [first_task_id]
-    assert [task["id"] for task in second_result.json()["tasks"]] == [second_task_id]
+    first_payload = first_result.json()
+    second_payload = second_result.json()
+    assert [task["id"] for task in first_payload["tasks"]] == [first_task_id]
+    assert [task["id"] for task in second_payload["tasks"]] == [second_task_id]
+
+    # Keep the canonical per-task result field associated with its task while
+    # retaining the legacy overview components consumed by existing clients.
+    assert [result["task"]["id"] for result in first_payload["task_results"]] == [
+        first_task_id
+    ]
+    assert [result["task"]["id"] for result in second_payload["task_results"]] == [
+        second_task_id
+    ]
+    for payload in (first_payload, second_payload):
+        result = payload["task_results"][0]
+        assert result["scheduling"]["id"] == result["task"]["id"]
+        assert result["allocation"]["id"] == result["task"]["id"]
+        assert "task_scheduling" in payload
+        assert "task_allocation" in payload
+
+
+def test_daily_planning_overview_serializes_empty_task_results(client):
+    account = register_and_login(client, "empty-daily-plan@example.com")
+
+    response = client.get(
+        "/planning/overview",
+        headers=account["headers"],
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["tasks"] == []
+    assert payload["task_results"] == []
+    assert payload["task_scheduling"]["tasks"] == []
+    assert payload["task_allocation"]["scheduled_tasks"] == []
+    assert payload["task_allocation"]["unscheduled_tasks"] == []

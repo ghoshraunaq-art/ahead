@@ -12,6 +12,8 @@ def make_settings(
     *,
     app_env: str | None = None,
     jwt_secret=_MISSING,
+    jwt_algorithm=_MISSING,
+    token_expire_minutes=_MISSING,
     cors_origins=_MISSING,
 ) -> Settings:
     monkeypatch.setenv("DATABASE_URL", "sqlite://")
@@ -29,6 +31,13 @@ def make_settings(
     monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
     if jwt_secret is not _MISSING:
         monkeypatch.setenv("JWT_SECRET_KEY", jwt_secret)
+    if jwt_algorithm is not _MISSING:
+        monkeypatch.setenv("JWT_ALGORITHM", jwt_algorithm)
+    if token_expire_minutes is not _MISSING:
+        monkeypatch.setenv(
+            "ACCESS_TOKEN_EXPIRE_MINUTES",
+            str(token_expire_minutes),
+        )
     if cors_origins is not _MISSING:
         monkeypatch.setenv("CORS_ALLOWED_ORIGINS", cors_origins)
 
@@ -89,16 +98,63 @@ def test_production_rejects_placeholder_secret(monkeypatch):
         )
 
 
+@pytest.mark.parametrize("app_env", ["test", "staging", "production"])
+def test_non_development_rejects_short_signing_secrets(monkeypatch, app_env):
+    with pytest.raises(ValidationError, match="at least 32 bytes"):
+        make_settings(
+            monkeypatch,
+            app_env=app_env,
+            jwt_secret="short-secret",
+        )
+
+
+@pytest.mark.parametrize("app_env", ["test", "staging", "production"])
+def test_non_development_rejects_long_placeholder_signing_secrets(
+    monkeypatch,
+    app_env,
+):
+    with pytest.raises(ValidationError, match="non-placeholder"):
+        make_settings(
+            monkeypatch,
+            app_env=app_env,
+            jwt_secret="replace-me-with-a-long-placeholder-signing-secret-value",
+        )
+
+
+@pytest.mark.parametrize("app_env", ["test", "staging", "production"])
+def test_non_development_rejects_repeated_character_signing_secrets(
+    monkeypatch,
+    app_env,
+):
+    with pytest.raises(ValidationError, match="distinct characters"):
+        make_settings(
+            monkeypatch,
+            app_env=app_env,
+            jwt_secret="A" * 32,
+        )
+
+
 def test_production_accepts_configured_secret(monkeypatch):
     settings = make_settings(
         monkeypatch,
         app_env="production",
-        jwt_secret="production-test-secret-value",
+        jwt_secret="prod-settings-test-key-000000000000000000",
         cors_origins="https://web.example.test",
     )
 
     assert settings.environment == "production"
-    assert settings.jwt_secret_key == "production-test-secret-value"
+    assert settings.jwt_secret_key == "prod-settings-test-key-000000000000000000"
+
+
+def test_jwt_algorithm_is_fixed_to_hs256(monkeypatch):
+    with pytest.raises(ValidationError, match="jwt_algorithm"):
+        make_settings(monkeypatch, jwt_algorithm="none")
+
+
+@pytest.mark.parametrize("minutes", [0, -1])
+def test_access_token_expiration_must_be_positive(monkeypatch, minutes):
+    with pytest.raises(ValidationError, match="access_token_expire_minutes"):
+        make_settings(monkeypatch, token_expire_minutes=minutes)
 
 
 def test_blank_secret_is_rejected(monkeypatch):
@@ -120,7 +176,7 @@ def test_deployment_environments_require_explicit_cors_origins(
         make_settings(
             monkeypatch,
             app_env=app_env,
-            jwt_secret="configured-test-secret",
+            jwt_secret="configured-test-secret-key-000000000000",
         )
 
 
@@ -192,7 +248,7 @@ def test_cors_origins_are_normalized_and_deduplicated(monkeypatch):
     settings = make_settings(
         monkeypatch,
         app_env="production",
-        jwt_secret="configured-test-secret",
+        jwt_secret="configured-test-secret-key-000000000000",
         cors_origins="HTTPS://WEB.EXAMPLE.TEST:443,https://web.example.test",
     )
 

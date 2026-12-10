@@ -9,6 +9,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEVELOPMENT_JWT_SECRET = "CHANGE_THIS_DEVELOPMENT_SECRET"
 ApplicationEnvironment = Literal["development", "test", "staging", "production"]
+JwtAlgorithm = Literal["HS256"]
+MIN_JWT_SECRET_BYTES = 32
 
 
 def _normalize_http_origin(value: str) -> str:
@@ -98,8 +100,8 @@ class Settings(BaseSettings):
     database_url: str
 
     jwt_secret_key: str = DEVELOPMENT_JWT_SECRET
-    jwt_algorithm: str = "HS256"
-    access_token_expire_minutes: int = 60
+    jwt_algorithm: JwtAlgorithm = "HS256"
+    access_token_expire_minutes: int = Field(default=60, gt=0)
     cors_allowed_origins: str = Field(
         default="",
         validation_alias="CORS_ALLOWED_ORIGINS",
@@ -124,6 +126,31 @@ class Settings(BaseSettings):
             raise ValueError(
                 "JWT_SECRET_KEY must be configured outside development"
             )
+
+        if self.environment != "development":
+            normalized_secret = re.sub(r"[\s_]+", "-", configured_secret.casefold())
+            placeholder_prefixes = (
+                "change-this",
+                "changeme",
+                "replace-me",
+                "your-secret",
+                "your-key",
+                "secret",
+                "password",
+                "default-secret",
+                "example-secret",
+                "placeholder",
+            )
+            if (
+                len(configured_secret.encode("utf-8")) < MIN_JWT_SECRET_BYTES
+                or len(set(configured_secret)) < 8
+                or normalized_secret.startswith(placeholder_prefixes)
+            ):
+                raise ValueError(
+                    "JWT_SECRET_KEY must be a non-placeholder secret of at least "
+                    f"{MIN_JWT_SECRET_BYTES} bytes with at least 8 distinct "
+                    "characters outside development"
+                )
 
         origins = _parse_cors_origins(self.cors_allowed_origins)
         if self.environment in {"staging", "production"} and not origins:
