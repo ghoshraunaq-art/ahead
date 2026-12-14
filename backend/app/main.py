@@ -20,6 +20,7 @@ from app.api.routes.recommendations import router as recommendations_router
 from app.api.routes.reminders import router as reminders_router
 from app.api.routes.resources import router as resources_router
 from app.api.routes.routines import router as routines_router
+from app.api.routes.routine_occurrences import router as routine_occurrences_router
 from app.api.routes.tasks import router as tasks_router
 from app.api.errors import unhandled_exception_handler
 from app.core.config import Settings, settings
@@ -89,6 +90,7 @@ def create_app(app_settings: Settings) -> FastAPI:
     application.include_router(reminders_router)
     application.include_router(resources_router)
     application.include_router(routines_router)
+    application.include_router(routine_occurrences_router)
     application.include_router(context_router)
     application.include_router(context_links_router)
     application.include_router(intelligence_router)

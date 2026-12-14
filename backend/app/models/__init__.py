@@ -5,6 +5,7 @@ from app.models.goal import Goal
 from app.models.reminder import Reminder
 from app.models.resource import Resource
 from app.models.routine import Routine
+from app.models.routine_occurrence import RoutineOccurrence
 from app.models.resource_goal_links import GoalContext, GoalTask, ResourceContext
 from app.models.task import Task
 from app.models.task_category import TaskCategory
@@ -27,6 +28,7 @@ __all__ = [
     "Reminder",
     "Resource",
     "Routine",
+    "RoutineOccurrence",
     "ResourceContext",
     "Task",
     "TaskCategory",
