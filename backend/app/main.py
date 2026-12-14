@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.auth import router as auth_router
+from app.api.routes.assistant import router as assistant_router
 from app.api.routes.availability import router as availability_router
 from app.api.routes.context import router as context_router
 from app.api.routes.context_links import router as context_links_router
@@ -18,6 +19,7 @@ from app.api.routes.profile import router as profile_router
 from app.api.routes.recommendations import router as recommendations_router
 from app.api.routes.reminders import router as reminders_router
 from app.api.routes.resources import router as resources_router
+from app.api.routes.routines import router as routines_router
 from app.api.routes.tasks import router as tasks_router
 from app.api.errors import unhandled_exception_handler
 from app.core.config import Settings, settings
@@ -79,12 +81,14 @@ def create_app(app_settings: Settings) -> FastAPI:
 
     application.include_router(health_router)
     application.include_router(auth_router)
+    application.include_router(assistant_router)
     application.include_router(availability_router)
     application.include_router(tasks_router)
     application.include_router(events_router)
     application.include_router(goals_router)
     application.include_router(reminders_router)
     application.include_router(resources_router)
+    application.include_router(routines_router)
     application.include_router(context_router)
     application.include_router(context_links_router)
     application.include_router(intelligence_router)

@@ -35,6 +35,7 @@ class TaskCreate(BaseModel):
         strict=True,
         gt=0,
     )
+    category_id: int | None = Field(default=None, gt=0)
 
     @field_validator("due_at")
     @classmethod
@@ -67,6 +68,9 @@ class TaskUpdate(BaseModel):
         strict=True,
         gt=0,
     )
+    category_id: int | None = Field(default=None, gt=0)
+    cancellation_reason: str | None = Field(default=None, max_length=1000)
+    reschedule_reason: str | None = Field(default=None, max_length=1000)
 
     @field_validator("due_at")
     @classmethod
@@ -97,5 +101,11 @@ class TaskResponse(BaseModel):
     due_at: UTCResponseDateTime | None
     estimated_duration_minutes: int | None
     created_at: UTCResponseDateTime
+    category_id: int | None = None
+    original_due_at: UTCResponseDateTime | None = None
+    completed_at: UTCResponseDateTime | None = None
+    cancelled_at: UTCResponseDateTime | None = None
+    cancellation_reason: str | None = None
+    deleted_at: UTCResponseDateTime | None = None
 
     model_config = ConfigDict(from_attributes=True)

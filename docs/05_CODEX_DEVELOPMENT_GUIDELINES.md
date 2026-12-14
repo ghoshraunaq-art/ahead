@@ -31,7 +31,7 @@
 
 ## Git and review
 
-- Start from a clean or understood working tree. Slice 6 reliability/security/quality work is committed in `8a980a2`. The pre-existing final-newline-only modification in `backend/tests/test_auth.py` is intentionally preserved and excluded from the pre-Flutter hardening milestone.
+- Start from a clean or understood working tree. Backend hardening is committed through `055e9a6`. The pre-existing final-newline-only modification in `backend/tests/test_auth.py` is intentionally preserved and excluded from the Flutter foundation milestone.
 - Use a focused branch/commit per milestone as appropriate. Review `git diff` and status before commit.
 - Do not rewrite history, force push, or push unreviewed work.
 - Distinguish committed behavior from uncommitted changes and from plans in every status report.

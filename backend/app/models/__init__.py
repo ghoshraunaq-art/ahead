@@ -4,9 +4,12 @@ from app.models.event import Event
 from app.models.goal import Goal
 from app.models.reminder import Reminder
 from app.models.resource import Resource
+from app.models.routine import Routine
 from app.models.resource_goal_links import GoalContext, GoalTask, ResourceContext
 from app.models.task import Task
+from app.models.task_category import TaskCategory
 from app.models.task_dependency import TaskDependency
+from app.models.task_lifecycle_event import TaskLifecycleEvent
 from app.models.user import User
 from app.models.user_availability import UserAvailabilityWindow
 from app.models.user_preferences import UserPreferences
@@ -23,9 +26,12 @@ __all__ = [
     "GoalTask",
     "Reminder",
     "Resource",
+    "Routine",
     "ResourceContext",
     "Task",
+    "TaskCategory",
     "TaskDependency",
+    "TaskLifecycleEvent",
     "User",
     "UserAvailabilityWindow",
     "UserPreferences",

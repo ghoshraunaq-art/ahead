@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-The latest completed backend-hardening milestone includes committed Slice 6 (`8a980a2`) and the pre-Flutter corrections described here. Use `git log` for the exact current commit. The pre-existing final-newline-only change in `backend/tests/test_auth.py` is preserved and excluded from this milestone.
+The latest completed backend-hardening commit is `055e9a6` (`fix: complete pre-flutter backend hardening`), following Slice 6 (`8a980a2`). The Flutter foundation and task lifecycle/progress increment are currently uncommitted. The pre-existing final-newline-only change in `backend/tests/test_auth.py` is preserved and excluded from this milestone.
 
 ## Implemented in committed backend
 
@@ -32,7 +32,7 @@ The latest completed backend-hardening milestone includes committed Slice 6 (`8a
 - Application startup/shutdown logging and concise API/OpenAPI description were added. OpenAPI bearer-auth representation and public registration behavior have regression coverage.
 - Static query review found no confirmed N+1 query or missing ownership filter. Existing services batch related-record lookups; user-owned list endpoints return all rows for that user and do not currently paginate. Query-plan/index decisions remain unverified without PostgreSQL measurements.
 - Transaction semantics were reviewed. Request-scoped sessions are always closed, failed writes have explicit rollback paths in sensitive multi-step operations, and Event PATCH rollback is already covered. No broader transaction abstraction was justified.
-- The five migrations form a single chain ending at `b83e91d4c6a2`. They were applied to `ahead_test`; see PostgreSQL verification below. Query-plan verification was not performed.
+- The five committed baseline migrations end at `b83e91d4c6a2`; the current working tree adds `d7f6b8c102aa`. All six are now applied to `ahead_test`; see PostgreSQL verification below. Query-plan verification was not performed.
 
 ## Milestone status
 
@@ -54,8 +54,9 @@ The latest completed backend-hardening milestone includes committed Slice 6 (`8a
 | UTC datetime response contract | Implemented with schema and API regression tests |
 | Planner canonical `task_results` response contract | Implemented and asserted by endpoint regression tests |
 | Backend regression verification | See current verified result below; tests use isolated SQLite |
-| Flutter setup and client foundation | Not started in tracked files |
-| End-to-end daily planning client workflow | Planned |
+| Flutter setup and client foundation | Initial scaffold, API client, in-memory auth, task/event models and architecture docs implemented in the current working tree; Flutter analysis/tests and Web build passed |
+| Task lifecycle and progress intelligence | Implemented in the current working tree: user-owned categories, original/current deadlines, timestamped status/reschedule events, soft deletion, scoped analytics endpoint and real-data Flutter task UI |
+| End-to-end daily planning client workflow | Not implemented; next client milestone after this task-management increment |
 | LLM, notifications and external integrations | Planned; no integration committed |
 
 ## API modules
@@ -68,16 +69,23 @@ Model modules: `user`, `user_profile`, `user_preferences`, `task`, `event`, `rem
 
 ## Existing verification assets and latest run
 
-Test files include `test_auth.py`, `test_authorization.py`, `test_api_contract.py`, `test_events.py`, `test_cors.py`, `test_configuration.py`, `test_daily_planning.py`, `test_free_availability.py`, `test_goal_intelligence.py`, `test_planning.py`, `test_recommendations.py`, `test_resources_goals.py`, `test_task_allocation.py`, `test_task_dependency_availability.py`, `test_task_scheduling.py`, `test_temporal_contracts.py`, `test_time.py` and `test_user_profile_preferences.py`.
+Test files include `test_auth.py`, `test_authorization.py`, `test_api_contract.py`, `test_events.py`, `test_cors.py`, `test_configuration.py`, `test_daily_planning.py`, `test_free_availability.py`, `test_goal_intelligence.py`, `test_planning.py`, `test_recommendations.py`, `test_resources_goals.py`, `test_task_allocation.py`, `test_task_dependency_availability.py`, `test_task_scheduling.py`, `test_task_lifecycle.py`, `test_task_lifecycle_migration.py`, the opt-in `test_task_lifecycle_postgres.py`, `test_temporal_contracts.py`, `test_time.py` and `test_user_profile_preferences.py`.
 
 On 2026-12-09, from `backend/`, `.venv/Scripts/python.exe -m pytest -q` passed 266 tests with two dependency deprecation warnings. On 2026-12-10, the focused configuration, datetime, event, daily-planning, CORS, auth and authorization group passed 106 tests, and the full backend suite passed 280 tests. Both runs reported the same two dependency deprecation warnings. Backend test fixtures use isolated SQLite, not PostgreSQL.
 
-PostgreSQL verification on 2026-12-10: all five migrations were successfully applied to `ahead_test` through revision `b83e91d4c6a2`; a catalog inspection found `alembic_version` plus 17 application tables. The application's `SessionLocal` connected to `ahead_test`. A process-scoped FastAPI run verified registration, persistence, login and authenticated `/auth/me` with a temporary smoke account. This does not verify PostgreSQL behavior for remaining task, event, planning, intelligence or other domain endpoints, nor production deployment.
+On 2026-12-12, from `backend/`, `.venv/Scripts/python.exe -m pytest tests/test_task_lifecycle.py tests/test_task_lifecycle_migration.py -q` passed 14 tests. The full `.venv/Scripts/python.exe -m pytest -q` run passed 294 tests, with 1 opt-in PostgreSQL integration test skipped and two dependency deprecation warnings. The PostgreSQL lifecycle integration test was then run separately against `ahead_test` and passed (1 test, same two dependency warnings).
+
+On 2026-12-12, from `frontend/`, Flutter 3.50.2 / Dart 3.14.2 ran format verification with no changes, `flutter analyze` with no issues, and `flutter test` with 20 tests passing. `flutter build web --dart-define=AHEAD_API_BASE_URL=https://api.example.invalid` completed successfully; that placeholder was compile-time configuration only and no API request was made. Flutter widget/repository tests use a mock HTTP transport; no live browser-to-backend session was exercised. The Android target was not built or run in this milestone.
+
+The current uncommitted task-management work adds migration `d7f6b8c102aa`, category/history/analytics APIs and a Flutter task progress view. The migration passed isolated SQLite tests and was applied to `ahead_test` after verifying the target identity and prior revision `b83e91d4c6a2`; read-only inspection confirmed the new revision, tables, columns, owner constraint and indexes. The PostgreSQL lifecycle integration test passed. Legacy original deadlines and completion timestamps are left unknown rather than inferred. No claim is made for PostgreSQL verification of unrelated domain or planning routes.
+
+PostgreSQL verification on 2026-12-10: the five migrations then present were successfully applied to `ahead_test` through revision `b83e91d4c6a2`; a catalog inspection found `alembic_version` plus 17 application tables. The application's `SessionLocal` connected to `ahead_test`. A process-scoped FastAPI run verified registration, persistence, login and authenticated `/auth/me` with a temporary smoke account. This historical check did not verify domain endpoints or production deployment; the task lifecycle API received a separate targeted PostgreSQL integration test on 2026-12-12.
 
 ## Not implemented / planned
 
-- Flutter client and end-to-end user workflow. Flutter remains an original MVP requirement and is the approved next major milestone.
-- Structured AI input: an original MVP requirement with no current implementation. No model/API integration is complete; current planning and recommendations are deterministic. Deferring this requirement is pending product confirmation.
+- Daily planning client workflow and feature screens. Flutter remains an original MVP requirement; the initial foundation is in the current working tree.
+- Structured AI input: an original MVP requirement with no current implementation. No model/API integration is complete; current planning and recommendations are deterministic. Its workflow and implementation sequencing require product-owner confirmation, but the capability remains mandatory before MVP release.
+- Idempotent task creation is not implemented. Existing pre-migration completed tasks have no known completion timestamp, and lifecycle history begins after migration; historical charts do not fabricate those dates. See `docs/FRONTEND_ARCHITECTURE.md`.
 - Notification delivery/scheduling, external calendar/storage/productivity integrations, voice, document ingestion and behavioral analytics.
 - Production deployment/hosting configuration is not established by the checked-in repository.
 
@@ -91,3 +99,6 @@ PostgreSQL verification on 2026-12-10: all five migrations were successfully app
 - Cross-owner restrictions for context, goal and resource link tables are enforced by API routes and scoped reads. Those association tables do not have composite database constraints tying both records to the same owner; direct database writes can bypass the API checks and are outside the supported application path.
 - The environment-specific `.env` exists locally and is ignored by Git; documentation records variable names only.
 - The README now links to the handover; its product summary should continue to distinguish original MVP requirements from current implementation status.
+### Routine foundation (prepared, migration not executed)
+
+The working tree now contains a user-owned routine model, validated CRUD API, assistant pending-routine confirmation handling, and a Flutter routine management surface. Routines remain separate from tasks and events; confirmed routine drafts are returned as `pending_routines` until occurrence generation is designed. Migration `f2a4c6d8e901_add_routines.py` is prepared after `d7f6b8c102aa` but has not been run against any database. Before end-to-end use, apply and verify the migration in an isolated test database, then add occurrence generation and integration coverage.

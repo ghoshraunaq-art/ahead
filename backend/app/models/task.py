@@ -4,6 +4,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     String,
     Text,
     UniqueConstraint,
@@ -23,6 +24,11 @@ class Task(Base):
             name="ck_tasks_estimated_duration_positive",
         ),
         UniqueConstraint("user_id", "id", name="uq_tasks_user_id_id"),
+        ForeignKeyConstraint(
+            ["user_id", "category_id"],
+            ["task_categories.user_id", "task_categories.id"],
+            name="fk_tasks_category_owner",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -58,6 +64,26 @@ class Task(Base):
 
     estimated_duration_minutes: Mapped[int | None] = mapped_column(
         nullable=True,
+    )
+
+    category_id: Mapped[int | None] = mapped_column(nullable=True)
+
+    original_due_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True,
+    )
+
+    completed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True,
+    )
+
+    cancelled_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True,
+    )
+
+    cancellation_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True,
     )
 
     created_at: Mapped[datetime] = mapped_column(

@@ -63,6 +63,7 @@ def get_task_intelligence(
         .filter(
             Task.id == task_id,
             Task.user_id == current_user.id,
+            Task.deleted_at.is_(None),
         )
         .first()
     )

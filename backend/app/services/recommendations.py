@@ -59,6 +59,7 @@ def generate_recommendations(
         db.query(Task)
         .filter(
             Task.user_id == user_id,
+            Task.deleted_at.is_(None),
             Task.status.notin_(["completed", "cancelled"]),
         )
         .all()

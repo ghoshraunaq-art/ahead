@@ -9,7 +9,7 @@ This is a Windows development workspace. The repository contains `backend/.venv`
 - Git for Windows.
 - A supported Python 3 version compatible with the pinned backend dependencies.
 - PostgreSQL running locally or a reachable PostgreSQL database.
-- Flutter/Dart for the original MVP client requirement; the Flutter foundation is the approved next major milestone.
+- Flutter/Dart for the original MVP client requirement; an initial task-management client is implemented in the working tree, with the authenticated daily planning workflow as the next client milestone.
 
 ## Backend setup
 
@@ -57,7 +57,7 @@ Run Alembic only after confirming the exact target database from the effective `
 
 For a newly initialized database, the normal sequence is `alembic upgrade head`, followed by read-only revision/schema verification. Do not use `stamp head` as a shortcut for fresh database creation.
 
-The five migrations were applied to the dedicated PostgreSQL `ahead_test` database through revision `b83e91d4c6a2`. A separate application smoke flow verified PostgreSQL registration, persistence, login and authenticated `/auth/me` on 2026-12-10. This does not establish PostgreSQL coverage for every domain/planning route; the full automated backend suite uses isolated SQLite fixtures.
+The six current migrations were applied to the dedicated PostgreSQL `ahead_test` database through revision `d7f6b8c102aa`. The task lifecycle migration was applied after checking that the configured source was `ahead`, deriving an in-process URL for `ahead_test`, and verifying the connected database and prior revision. The lifecycle integration test verifies the target name and uses an outer transaction with rollback. Do not apply this migration to the development database `ahead`. For the opt-in PostgreSQL test, set both `DATABASE_URL` and `AHEAD_TEST_DATABASE_URL` process-scoped to `ahead_test`; the test rejects any other target and rolls back its fixture rows.
 
 Start the local API with `uvicorn app.main:app --reload` from `backend/`. The engine is constructed from settings at import; the first database-backed request establishes use of the connection. `/health`, `/docs` and `/openapi.json` do not prove database connectivity.
 
@@ -71,4 +71,6 @@ The current branch is `main` tracking `origin/main`. Inspect `git status` and `g
 
 ## Flutter
 
-No Flutter project is present yet. Flutter Web and Flutter mobile will use the same REST API. For production, the product supports either a same-origin reverse proxy or separate origins; no proxy is configured by this repository. Install Flutter and platform prerequisites according to the official setup for the target platform when the frontend milestone begins, then record the verified SDK versions and run configuration here.
+The Flutter scaffold is under `frontend/`; the current foundation targets Web first and includes an Android project for later device testing. Flutter 3.50.2 and Dart 3.14.2 were observed locally at `C:\src\flutter` for this milestone; the SDK is not currently on `PATH`, so the installed SDK's `bin` directory must be added to the user PATH or invoked by absolute path. From `frontend/`, run `flutter pub get`, `flutter analyze`, and `flutter test`. Configure `AHEAD_API_BASE_URL` with a Dart define; use the actual Flutter Web origin in backend `CORS_ALLOWED_ORIGINS` for cross-origin development. For the Android Emulator, the backend host is commonly addressed as `10.0.2.2`; this is a local-development address, not a deployment URL.
+
+The Web token is stored only in memory; reload requires sign-in. Android secure persistence is not implemented yet. Flutter Web and Flutter mobile will use the same REST API. Production can use a same-origin reverse proxy or separate origins; no proxy or production URL is configured by this repository.

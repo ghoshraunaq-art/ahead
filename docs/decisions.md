@@ -86,3 +86,11 @@ For separate-origin browser access, the API uses the explicit `CORS_ALLOWED_ORIG
 ### Scope
 
 This decision supports both deployment modes; it does not require a reverse proxy to be introduced now. No production domain or frontend development port is prescribed here. Configure the actual origins in each environment.
+
+## Decision: Task lifecycle history and progress calculations
+
+Task categories are user-owned and distinct from priority. Task lifecycle history records actual status transitions and due-date changes as append-only events. The first known due date is retained on the task. API deletion is soft deletion so task/history rows remain available for accounting. Task deletion is rejected while dependency links remain. Deadline changes are explicit, use actual instants, and require user confirmation in Flutter.
+
+Weekly/monthly analytics group events by the authenticated user's IANA timezone. Current completion percentage is completed tasks divided by non-deleted tasks excluding cancelled; the denominator is zero-safe. Current overdue counts are derived from active status plus current due date, not stored as historical status. Pre-migration completion dates are unknown and are not fabricated. Category progress is grouped by the task's current category.
+
+Migration `d7f6b8c102aa` passed isolated SQLite verification and was applied to the authorized PostgreSQL `ahead_test` database after checking its identity and prior revision `b83e91d4c6a2`. Read-only inspection confirmed revision `d7f6b8c102aa` and expected tables, columns, constraints and indexes. The task lifecycle PostgreSQL integration test passed and rolled back its fixture data. Legacy original deadlines remain unset because prior deadline changes were not historically recorded.

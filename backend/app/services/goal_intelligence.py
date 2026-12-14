@@ -169,6 +169,7 @@ def build_goal_intelligence(
             GoalTask.goal_id.in_(goal_ids),
             Goal.user_id == user_id,
             Task.user_id == user_id,
+            Task.deleted_at.is_(None),
         )
         .order_by(GoalTask.goal_id.asc(), Task.id.asc())
         .all()

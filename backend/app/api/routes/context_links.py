@@ -36,6 +36,7 @@ def attach_context_to_task(
         .filter(
             Task.id == task_id,
             Task.user_id == current_user.id,
+            Task.deleted_at.is_(None),
         )
         .first()
     )
@@ -101,6 +102,7 @@ def get_task_context(
         .filter(
             Task.id == task_id,
             Task.user_id == current_user.id,
+            Task.deleted_at.is_(None),
         )
         .first()
     )
@@ -140,6 +142,7 @@ def detach_context_from_task(
         .filter(
             Task.id == task_id,
             Task.user_id == current_user.id,
+            Task.deleted_at.is_(None),
         )
         .first()
     )

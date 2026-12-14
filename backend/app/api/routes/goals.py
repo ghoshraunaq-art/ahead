@@ -239,7 +239,7 @@ def attach_task_to_goal(
 
     task = (
         db.query(Task)
-        .filter(Task.id == task_id, Task.user_id == current_user.id)
+        .filter(Task.id == task_id, Task.user_id == current_user.id, Task.deleted_at.is_(None))
         .first()
     )
     if task is None:
@@ -277,6 +277,7 @@ def get_goal_tasks(
         .filter(
             GoalTask.goal_id == goal_id,
             Task.user_id == current_user.id,
+            Task.deleted_at.is_(None),
         )
         .order_by(Task.id.asc())
         .all()
@@ -300,7 +301,7 @@ def detach_task_from_goal(
 
     task = (
         db.query(Task)
-        .filter(Task.id == task_id, Task.user_id == current_user.id)
+        .filter(Task.id == task_id, Task.user_id == current_user.id, Task.deleted_at.is_(None))
         .first()
     )
     if task is None:

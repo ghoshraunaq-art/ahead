@@ -72,6 +72,7 @@ def build_task_schedule(
         db.query(Task)
         .filter(
             Task.user_id == user_id,
+            Task.deleted_at.is_(None),
             Task.status.not_in(["completed", "cancelled"]),
         )
         .all()
@@ -99,6 +100,7 @@ def build_task_schedule(
             db.query(Task)
             .filter(
                 Task.user_id == user_id,
+                Task.deleted_at.is_(None),
                 Task.id.in_(prerequisite_ids) if prerequisite_ids else False,
             )
             .all()
