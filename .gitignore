@@ -13,6 +13,7 @@ env/
 .flutter-plugins-dependencies
 .pub-cache/
 build/
+build-web-verify/
 .packages
 
 # IDE
