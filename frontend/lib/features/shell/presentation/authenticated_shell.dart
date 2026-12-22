@@ -6,6 +6,8 @@ import '../../assistant/application/assistant_controller.dart';
 import '../../assistant/presentation/assistant_page.dart';
 import '../../routines/application/routine_controller.dart';
 import '../../routines/presentation/routine_page.dart';
+import '../../planning/application/planning_controller.dart';
+import '../../planning/presentation/weekly_planning_page.dart';
 
 class AuthenticatedShell extends StatelessWidget {
   const AuthenticatedShell({
@@ -15,6 +17,7 @@ class AuthenticatedShell extends StatelessWidget {
     this.taskController,
     this.assistantController,
     this.routineController,
+    this.planningController,
     super.key,
   });
 
@@ -24,6 +27,7 @@ class AuthenticatedShell extends StatelessWidget {
   final TaskController? taskController;
   final AssistantController? assistantController;
   final RoutineController? routineController;
+  final PlanningController? planningController;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +56,7 @@ class AuthenticatedShell extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'The first daily planning workflow is the next step.',
+                      'Your tasks, routines, and weekly plan will appear here.',
                     ),
                   ],
                 ),
@@ -61,7 +65,10 @@ class AuthenticatedShell extends StatelessWidget {
           : assistantController == null
           ? TaskManagementPage(controller: taskController!, timezone: timezone)
           : DefaultTabController(
-              length: routineController == null ? 2 : 3,
+              length:
+                  2 +
+                  (routineController == null ? 0 : 1) +
+                  (planningController == null ? 0 : 1),
               child: Column(
                 children: [
                   TabBar(
@@ -70,6 +77,8 @@ class AuthenticatedShell extends StatelessWidget {
                       Tab(text: 'Assistant'),
                       if (routineController != null)
                         const Tab(text: 'Routines'),
+                      if (planningController != null)
+                        const Tab(text: 'Planning'),
                     ],
                   ),
                   Expanded(
@@ -81,7 +90,17 @@ class AuthenticatedShell extends StatelessWidget {
                         ),
                         AssistantPage(controller: assistantController!),
                         if (routineController != null)
-                          RoutinePage(controller: routineController!),
+                          RoutinePage(
+                            controller: routineController!,
+                            timezone: timezone,
+                          ),
+                        if (planningController != null)
+                          WeeklyPlanningPage(
+                            controller: planningController!,
+                            timezone: timezone,
+                            taskController: taskController!,
+                            routineController: routineController!,
+                          ),
                       ],
                     ),
                   ),

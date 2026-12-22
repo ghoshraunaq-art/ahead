@@ -1,5 +1,6 @@
 import '../../../core/api/api_client.dart';
 import '../domain/routine.dart';
+import '../domain/routine_occurrence.dart';
 
 class RoutineRepository {
   const RoutineRepository(this.api);
@@ -22,6 +23,10 @@ class RoutineRepository {
     required String startTime,
     String? endTime,
     required String timezone,
+    String? description,
+    String recurrenceRule = 'weekly',
+    String? startDate,
+    String? endDate,
   }) async {
     final response = await api.post(
       'routines/',
@@ -31,9 +36,51 @@ class RoutineRepository {
         'start_time': startTime,
         'end_time': endTime,
         'timezone': timezone,
+        'description': description,
+        'recurrence_rule': recurrenceRule,
+        'start_date': startDate,
+        'end_date': endDate,
       },
     );
     return RoutineRecord.fromJson(_object(response));
+  }
+
+  Future<List<RoutineOccurrenceRecord>> listOccurrences({
+    required String startDate,
+    required String endDate,
+  }) async {
+    final response = await api.get(
+      'routine-occurrences/',
+      queryParameters: {'start_date': startDate, 'end_date': endDate},
+    );
+    if (response is! List) {
+      throw const FormatException('Invalid routine occurrences response');
+    }
+    return response
+        .whereType<Map<String, dynamic>>()
+        .map(RoutineOccurrenceRecord.fromJson)
+        .toList();
+  }
+
+  Future<void> generateOccurrences({
+    required String startDate,
+    required String endDate,
+  }) async {
+    final response = await api.post(
+      'routine-occurrences/generate',
+      body: {'start_date': startDate, 'end_date': endDate},
+    );
+    if (response is! List) {
+      throw const FormatException('Invalid generated occurrences response');
+    }
+  }
+
+  Future<RoutineOccurrenceRecord> updateOccurrence(
+    int id,
+    Map<String, Object?> values,
+  ) async {
+    final response = await api.patch('routine-occurrences/$id', body: values);
+    return RoutineOccurrenceRecord.fromJson(_object(response));
   }
 
   Future<RoutineRecord> update(int id, Map<String, Object?> values) async {

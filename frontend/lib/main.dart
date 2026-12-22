@@ -7,6 +7,8 @@ import 'package:ahead/features/assistant/application/assistant_controller.dart';
 import 'package:ahead/features/assistant/data/assistant_repository.dart';
 import 'package:ahead/features/routines/application/routine_controller.dart';
 import 'package:ahead/features/routines/data/routine_repository.dart';
+import 'package:ahead/features/planning/application/planning_controller.dart';
+import 'package:ahead/features/planning/data/planning_repository.dart';
 import 'package:ahead/core/time/user_timezone.dart';
 import 'package:ahead/features/auth/application/auth_controller.dart';
 import 'package:ahead/features/auth/data/auth_repository.dart';
@@ -41,6 +43,7 @@ void main() {
       taskController: TaskController(TaskRepository(apiClient)),
       assistantController: assistantController,
       routineController: RoutineController(RoutineRepository(apiClient)),
+      planningController: PlanningController(PlanningRepository(apiClient)),
     ),
   );
 }
