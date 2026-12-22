@@ -23,6 +23,8 @@ from app.models import (
     TaskContext,
     User,
     UserAvailabilityWindow,
+    Routine,
+    RoutineOccurrence,
 )
 from app.schemas.planning import DailyPlanningResponse
 from app.services import daily_planning as daily_planning_service
@@ -30,6 +32,8 @@ from app.services.free_availability import FreeTimeInterval
 from app.services.task_allocation import allocate_tasks as real_allocate_tasks
 from app.services.task_scheduling import build_task_schedule as real_build_task_schedule
 from app.services.daily_planning import DailyPlanningConsistencyError
+from app.services import weekly_planning as weekly_planning_service
+from app.services.weekly_planning import build_weekly_planning
 
 
 UTC = timezone.utc
@@ -744,3 +748,177 @@ def test_daily_planning_overview_serializes_empty_task_results(client):
     assert payload["task_scheduling"]["tasks"] == []
     assert payload["task_allocation"]["scheduled_tasks"] == []
     assert payload["task_allocation"]["unscheduled_tasks"] == []
+
+
+
+def test_daily_planning_includes_projected_routines_conflicts_and_read_only_proposals(
+    db, monkeypatch
+):
+    now = utc(2032, 1, 1, 8)
+    monkeypatch.setattr(daily_planning_service, "datetime", fixed_datetime(now))
+    plan_date = date(2032, 1, 1)
+    user = db.query(User).filter(User.id == 1).one()
+    db.add_all(
+        [
+            Routine(
+                user_id=1,
+                title="Morning exercise",
+                recurrence_rule="weekly",
+                weekdays=[plan_date.weekday()],
+                start_time=time(10),
+                end_time=time(11),
+                start_date=plan_date,
+                timezone="UTC",
+                is_active=True,
+            ),
+            Event(
+                user_id=1,
+                title="Appointment",
+                starts_at=utc(2032, 1, 1, 10, 30),
+                ends_at=utc(2032, 1, 1, 11, 30),
+            ),
+            UserAvailabilityWindow(
+                user_id=1,
+                weekday=plan_date.weekday(),
+                start_time=time(9),
+                end_time=time(17),
+            ),
+        ]
+    )
+    db.commit()
+
+    result = daily_planning_service.build_daily_planning(
+        db,
+        user_id=1,
+        plan_date=plan_date,
+        timezone_name=user.timezone,
+    )
+
+    assert len(result.routine_occurrences) == 1
+    occurrence = result.routine_occurrences[0]
+    assert occurrence.title == "Morning exercise"
+    assert occurrence.persisted is False
+    assert occurrence.starts_at == utc(2032, 1, 1, 10)
+
+    assert any(
+        conflict.conflict_type == "event_routine_overlap"
+        for conflict in result.conflicts
+    )
+    proposal = next(
+        item
+        for item in result.reschedule_proposals
+        if item.target_type == "routine_occurrence"
+    )
+    assert proposal.entity_id is None
+    assert proposal.routine_id == occurrence.routine_id
+    assert proposal.local_date == plan_date
+    assert proposal.proposed_starts_at == utc(2032, 1, 1, 9)
+    assert proposal.proposed_ends_at == utc(2032, 1, 1, 10)
+
+    # Planning and proposals are read-only: projection does not persist rows.
+    assert db.query(RoutineOccurrence).count() == 0
+
+
+
+def test_weekly_planning_allocates_each_task_at_most_once_across_seven_days(db):
+    week_start = date(2032, 1, 5)  # Monday
+    for offset in range(7):
+        db.add(
+            UserAvailabilityWindow(
+                user_id=1,
+                weekday=(week_start + timedelta(days=offset)).weekday(),
+                start_time=time(9),
+                end_time=time(11),
+            )
+        )
+    first = add_task(db, title="First task", duration=90)
+    second = add_task(db, title="Second task", duration=90)
+    db.commit()
+
+    result = build_weekly_planning(
+        db,
+        user_id=1,
+        start_date=week_start,
+        timezone_name="UTC",
+    )
+
+    scheduled = [
+        allocation
+        for day in result.days
+        for allocation in day.scheduled_tasks
+    ]
+    scheduled_ids = [allocation.id for allocation in scheduled]
+
+    assert len(result.days) == 7
+    assert result.start_date == week_start
+    assert result.end_date == week_start + timedelta(days=6)
+    assert sorted(scheduled_ids) == sorted([first.id, second.id])
+    assert len(scheduled_ids) == len(set(scheduled_ids))
+    assert result.total_scheduled_task_minutes == 180
+    assert result.total_free_minutes == 840
+    assert result.unscheduled_tasks == []
+
+
+
+def test_weekly_planning_endpoint_requires_authentication_and_returns_seven_days(client):
+    unauthorized = client.get("/planning/week")
+    assert unauthorized.status_code == 401
+
+    account = register_and_login(client, "weekly-plan@example.com")
+    response = client.get(
+        "/planning/week",
+        headers=account["headers"],
+        params={"start_date": "2032-01-05"},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["start_date"] == "2032-01-05"
+    assert payload["end_date"] == "2032-01-11"
+    assert len(payload["days"]) == 7
+    assert payload["total_free_minutes"] == 0
+    assert payload["days"][0]["plan_date"] == "2032-01-05"
+
+
+
+def test_current_week_allocation_never_uses_elapsed_time_and_clips_today(
+    db, monkeypatch
+):
+    week_start = date(2032, 1, 5)  # Monday
+    now = utc(2032, 1, 7, 10)  # Wednesday
+    monkeypatch.setattr(
+        weekly_planning_service,
+        "datetime",
+        fixed_datetime(now),
+    )
+    for offset in range(7):
+        db.add(
+            UserAvailabilityWindow(
+                user_id=1,
+                weekday=(week_start + timedelta(days=offset)).weekday(),
+                start_time=time(9),
+                end_time=time(11),
+            )
+        )
+    add_task(db, title="First task", duration=90)
+    add_task(db, title="Second task", duration=90)
+    db.commit()
+
+    result = build_weekly_planning(
+        db,
+        user_id=1,
+        start_date=week_start,
+        timezone_name="UTC",
+    )
+
+    assert result.total_free_minutes == 540
+    scheduled = [
+        item
+        for day in result.days
+        for item in day.scheduled_tasks
+    ]
+    assert len(scheduled) == 2
+    assert all(item.starts_at >= utc(2032, 1, 8, 9) for item in scheduled)
+    assert result.days[0].free_intervals == []
+    assert result.days[1].free_intervals == []
+    assert result.days[2].free_intervals[0].starts_at == now

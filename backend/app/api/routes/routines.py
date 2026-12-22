@@ -1,3 +1,6 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -5,6 +8,7 @@ from app.api.dependencies import get_current_user
 from app.core.time import utc_now
 from app.db.dependencies import get_db
 from app.models.routine import Routine
+from app.models.routine_occurrence import RoutineOccurrence
 from app.models.user import User
 from app.schemas.routine import RoutineCreate, RoutineFields, RoutineResponse, RoutineUpdate
 
@@ -77,6 +81,31 @@ def update_routine(
         "timezone": values.get("timezone", routine.timezone),
     }
     validated = RoutineFields(**merged)
+    schedule_fields = {
+        "recurrence_rule",
+        "weekdays",
+        "start_time",
+        "end_time",
+        "start_date",
+        "end_date",
+        "timezone",
+        "is_active",
+    }
+    if schedule_fields.intersection(values):
+        # A change to the recurring definition invalidates future generated
+        # occurrences. Completed, skipped, cancelled, and past records remain
+        # untouched. The next generation request projects the updated rule.
+        local_today = datetime.now(ZoneInfo(routine.timezone)).date()
+        (
+            db.query(RoutineOccurrence)
+            .filter(
+                RoutineOccurrence.routine_id == routine.id,
+                RoutineOccurrence.user_id == current_user.id,
+                RoutineOccurrence.local_date >= local_today,
+                RoutineOccurrence.status == "scheduled",
+            )
+            .delete(synchronize_session=False)
+        )
     for field, value in values.items():
         setattr(routine, field, value)
     routine.updated_at = utc_now()

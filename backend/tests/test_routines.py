@@ -9,6 +9,7 @@ from app.db.dependencies import get_db
 from app.core.security import create_access_token
 from app.main import app
 from app.models.user import User
+from app.models.routine_occurrence import RoutineOccurrence
 
 
 @pytest.fixture
@@ -97,3 +98,49 @@ def test_routine_validation_and_ownership(client):
     assert client.patch(
         f"/routines/{routine_id}", headers=auth(2), json={"title": "Spoof"}
     ).status_code == 404
+
+
+
+def test_editing_routine_definition_rebuilds_future_scheduled_occurrences(client):
+    created = client.post(
+        "/routines/",
+        headers=auth(),
+        json={
+            "title": "Study",
+            "weekdays": [1],
+            "start_time": "09:00:00",
+            "end_time": "10:00:00",
+            "timezone": "UTC",
+        },
+    )
+    routine_id = created.json()["id"]
+    generated = client.post(
+        "/routine-occurrences/generate",
+        headers=auth(),
+        json={"start_date": "2035-01-01", "end_date": "2035-01-07"},
+    )
+    assert generated.status_code == 200
+    assert generated.json()[0]["starts_at"].startswith("2035-01-02T09:00:00")
+
+    updated = client.patch(
+        f"/routines/{routine_id}",
+        headers=auth(),
+        json={"start_time": "10:00:00", "end_time": "11:00:00"},
+    )
+    assert updated.status_code == 200
+
+    listed = client.get(
+        "/routine-occurrences/",
+        headers=auth(),
+        params={"start_date": "2035-01-01", "end_date": "2035-01-07"},
+    )
+    assert listed.status_code == 200
+    assert listed.json() == []
+
+    regenerated = client.post(
+        "/routine-occurrences/generate",
+        headers=auth(),
+        json={"start_date": "2035-01-01", "end_date": "2035-01-07"},
+    )
+    assert regenerated.status_code == 200
+    assert regenerated.json()[0]["starts_at"].startswith("2035-01-02T10:00:00")

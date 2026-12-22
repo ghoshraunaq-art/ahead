@@ -9,8 +9,14 @@ from app.schemas.daily_planning import (
     DailyPlanningInterval,
     DailyPlanningOrchestratorResponse,
     DailyPlanningTaskResult,
+    PlannedRoutineOccurrence,
 )
 from app.services.free_availability import calculate_free_intervals
+from app.services.routine_occurrences import resolve_effective_occurrences_in_window
+from app.services.scheduling_conflicts import (
+    build_reschedule_proposals,
+    detect_schedule_conflicts,
+)
 from app.services.goal_intelligence import build_goal_intelligence
 from app.services.planning import build_daily_plan
 from app.services.recommendations import generate_recommendations
@@ -150,6 +156,56 @@ def build_daily_planning(
         for task_id, planned_task in planned_by_id.items()
     ]
 
+    day_start_utc, day_end_utc = local_day_utc_bounds(
+        resolved_plan_date,
+        user_timezone,
+    )
+    effective_occurrences = resolve_effective_occurrences_in_window(
+        db=db,
+        user_id=user_id,
+        window_start_utc=day_start_utc,
+        window_end_utc=day_end_utc,
+    )
+    planned_routines = [
+        PlannedRoutineOccurrence(
+            id=occurrence.id,
+            routine_id=occurrence.routine_id,
+            title=occurrence.title,
+            local_date=occurrence.local_date,
+            starts_at=occurrence.starts_at,
+            ends_at=occurrence.ends_at,
+            status=occurrence.status,
+            timezone=occurrence.timezone,
+            persisted=occurrence.persisted,
+        )
+        for occurrence in effective_occurrences
+    ]
+
+    conflicts = detect_schedule_conflicts(
+        events=daily_plan.events,
+        routine_occurrences=planned_routines,
+        scheduled_tasks=task_allocation.scheduled_tasks,
+        unscheduled_tasks=task_allocation.unscheduled_tasks,
+        tasks=daily_plan.tasks,
+        day_start_utc=day_start_utc,
+        day_end_utc=day_end_utc,
+        evaluation_time=evaluation_time,
+    )
+    reschedule_proposals = build_reschedule_proposals(
+        db=db,
+        user_id=user_id,
+        target_date=resolved_plan_date,
+        user_timezone=user_timezone,
+        evaluation_time=evaluation_time,
+        tasks=daily_plan.tasks,
+        scheduled_tasks=task_allocation.scheduled_tasks,
+        unscheduled_tasks=task_allocation.unscheduled_tasks,
+        conflicts=conflicts,
+        routine_occurrences=planned_routines,
+        day_free_intervals=free_intervals,
+        free_intervals_loader=calculate_free_intervals,
+    )
+
     return DailyPlanningOrchestratorResponse(
         **daily_plan.model_dump(),
         generated_at=evaluation_time,
@@ -165,4 +221,7 @@ def build_daily_planning(
         task_allocation=task_allocation,
         goals=goal_intelligence.goals,
         recommendations=recommendation_response.recommendations,
+        routine_occurrences=planned_routines,
+        conflicts=conflicts,
+        reschedule_proposals=reschedule_proposals,
     )

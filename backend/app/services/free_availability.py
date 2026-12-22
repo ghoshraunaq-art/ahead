@@ -9,6 +9,7 @@ from app.core.time import local_day_utc_bounds
 from app.models.event import Event
 from app.models.user import User
 from app.models.user_availability import UserAvailabilityWindow
+from app.services.routine_occurrences import resolve_effective_occurrences_in_window
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,8 @@ def calculate_free_intervals(
     db: Session,
     user_id: int,
     target_date: date,
+    *,
+    include_routines: bool = True,
 ) -> list[FreeTimeInterval]:
     """Calculate deterministic UTC free-time intervals for a local calendar date."""
     user = db.query(User).filter(User.id == user_id).first()
@@ -140,6 +143,23 @@ def calculate_free_intervals(
             continue
 
         busy.append((event_start, event_end))
+
+    if include_routines:
+        routine_occurrences = resolve_effective_occurrences_in_window(
+            db,
+            user_id,
+            day_start_utc,
+            day_end_utc,
+        )
+        for occurrence in routine_occurrences:
+            if occurrence.status not in {"scheduled", "completed"}:
+                continue
+            if occurrence.ends_at is None:
+                continue
+            occ_start = _as_utc(occurrence.starts_at)
+            occ_end = _as_utc(occurrence.ends_at)
+            if occ_end > occ_start:
+                busy.append((occ_start, occ_end))
 
     # Merge busy intervals first so overlapping events cannot duplicate work.
     busy.sort(key=lambda interval: (interval[0], interval[1]))

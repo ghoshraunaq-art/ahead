@@ -1,7 +1,31 @@
-from datetime import date, datetime, time
+from datetime import date, time
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from app.schemas.types import UTCResponseDateTime
+
+
+SUPPORTED_RECURRENCE_RULES = {
+    "daily": "daily",
+    "weekly": "weekly",
+    "weekdays": "weekdays",
+    "weekends": "weekends",
+    "biweekly": "biweekly",
+    "every_2_weeks": "biweekly",
+    "monthly": "monthly",
+    "recurring": "weekly",
+}
+
+
+def _normalize_recurrence_rule(value: str) -> str:
+    cleaned = value.strip().casefold()
+    canonical = SUPPORTED_RECURRENCE_RULES.get(cleaned)
+    if canonical is None:
+        raise ValueError(
+            "recurrence_rule must be one of: daily, weekly, weekdays, weekends, biweekly, monthly"
+        )
+    return canonical
 
 
 class RoutineFields(BaseModel):
@@ -22,6 +46,11 @@ class RoutineFields(BaseModel):
         if not value:
             raise ValueError("title cannot be empty")
         return value
+
+    @field_validator("recurrence_rule")
+    @classmethod
+    def validate_recurrence_rule(cls, value: str) -> str:
+        return _normalize_recurrence_rule(value)
 
     @field_validator("weekdays")
     @classmethod
@@ -81,6 +110,13 @@ class RoutineUpdate(BaseModel):
             raise ValueError("title cannot be empty")
         return value
 
+    @field_validator("recurrence_rule")
+    @classmethod
+    def validate_recurrence_rule(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        return _normalize_recurrence_rule(value)
+
     @field_validator("weekdays")
     @classmethod
     def validate_weekdays(cls, value: list[int] | None) -> list[int] | None:
@@ -111,6 +147,6 @@ class RoutineResponse(RoutineFields):
     id: int
     user_id: int
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
+    created_at: UTCResponseDateTime
+    updated_at: UTCResponseDateTime
     model_config = ConfigDict(from_attributes=True)
