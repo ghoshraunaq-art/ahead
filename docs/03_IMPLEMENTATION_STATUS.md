@@ -56,7 +56,7 @@ The latest completed backend-hardening commit is `055e9a6` (`fix: complete pre-f
 | Backend regression verification | See current verified result below; tests use isolated SQLite |
 | Flutter setup and client foundation | Initial scaffold, API client, in-memory auth, task/event models and architecture docs implemented in the current working tree; Flutter analysis/tests and Web build passed |
 | Task lifecycle and progress intelligence | Implemented in the current working tree: user-owned categories, original/current deadlines, timestamped status/reschedule events, soft deletion, scoped analytics endpoint and real-data Flutter task UI |
-| End-to-end daily planning client workflow | Not implemented; next client milestone after this task-management increment |
+| Planning client workflow | Weekly planning view implemented in the current review copy; a dedicated daily-plan screen and full daily task workflow remain incomplete |
 | LLM, notifications and external integrations | Planned; no integration committed |
 
 ## API modules
@@ -101,4 +101,15 @@ PostgreSQL verification on 2026-12-10: the five migrations then present were suc
 - The README now links to the handover; its product summary should continue to distinguish original MVP requirements from current implementation status.
 ### Routine foundation (prepared, migration not executed)
 
-The working tree now contains a user-owned routine model, validated CRUD API, assistant pending-routine confirmation handling, and a Flutter routine management surface. Routines remain separate from tasks and events; confirmed routine drafts are returned as `pending_routines` until occurrence generation is designed. Migration `f2a4c6d8e901_add_routines.py` is prepared after `d7f6b8c102aa` but has not been run against any database. Before end-to-end use, apply and verify the migration in an isolated test database, then add occurrence generation and integration coverage.
+The implementation contains a user-owned routine model, validated CRUD API, assistant pending-routine confirmation handling, recurrence rules, persisted occurrence generation, and a Flutter routine management surface. Routines remain separate from tasks and events; confirmed routine drafts are returned as `pending_routines` until explicitly confirmed. Routine occurrence generation, lifecycle handling, and scheduling integration are implemented and covered by the current backend tests. Migration `f2a4c6d8e901_add_routines.py` and its successor must be verified in the target database before deploying these endpoints.
+
+
+### Routine scheduling and daily/weekly planning integration (implemented and pushed)
+
+- Routine recurrence projection and persisted occurrence handling are connected to the daily planning overview. The response now includes projected/persisted routine occurrences, event/routine and routine/routine overlap conflicts, deadline-risk conflicts, and non-mutating reschedule proposals. The Flutter planning view requires explicit confirmation before applying supported task-deadline or persisted routine-occurrence changes.
+- `GET /planning/week` returns a seven-day schedule. It combines each day's remaining free intervals and allocates eligible tasks once across the complete week, avoiding duplicate assignment of the same task on multiple days. Elapsed days are not used as future task slots, and today's intervals are clipped at the generation instant.
+- Rescheduling proposal matching includes the occurrence's local date, so projected occurrences of the same routine on different dates cannot be confused. Routine-overlap proposals target the later-starting occurrence deterministically.
+- Editing a routine's recurrence, schedule, date bounds, timezone, or active state invalidates future persisted occurrences still in `scheduled` status. Past and non-scheduled occurrence history is retained; the client regenerates the upcoming range after edits.
+- The Flutter routine screen now exposes recurrence/date-bound editing, uses the authenticated account timezone, can generate a 14-day occurrence window, and can mark individual occurrences completed or skipped. A weekly planning tab displays daily schedules, conflicts, unscheduled tasks and read-only proposals.
+- No new database migration was added in this implementation slice. The existing routine migrations `f2a4c6d8e901` and `a3b5c7d9e012` must be present in the target deployment database before deploying the routine endpoints.
+- Verification: full backend suite passed **339 tests**, with **1 opt-in PostgreSQL test skipped**. Flutter analysis reported no issues, all **30 Flutter tests passed**, and the Flutter Web production build completed successfully. Tests use isolated SQLite; no production database operations were performed during this verification.

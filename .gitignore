@@ -15,6 +15,7 @@ env/
 build/
 build-web-verify/
 .packages
+build-web-verify*/
 
 # IDE
 .vscode/
