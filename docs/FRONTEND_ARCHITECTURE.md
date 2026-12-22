@@ -1,8 +1,8 @@
-# Ahead Flutter Architecture and Task Analytics Contract
+﻿# Ahead Flutter Architecture and Task Analytics Contract
 
 ## Scope and current state
 
-The Flutter client is Web-first, with Android as the next target, and communicates only with the FastAPI REST API. The current working tree provides configurable API transport, in-memory bearer authentication, sign-in, an authenticated task-management screen, task categories, status filters, category progress, weekly/monthly activity, explicit deadline confirmation, and typed task/event repositories. The daily planning overview, registration UI, and other feature screens are not implemented. The backend adds task lifecycle APIs and migration `d7f6b8c102aa`; SQLite migration/API tests and a scoped PostgreSQL lifecycle integration test passed. Android secure storage and a live browser-to-local-backend smoke test remain unverified.
+The Flutter client is Web-first, with Android as the next target, and communicates only with the FastAPI REST API. The current working tree provides configurable API transport, in-memory bearer authentication, sign-in, an authenticated task-management screen, task categories, status filters, category progress, weekly/monthly activity, explicit deadline confirmation, and typed task/event repositories. The weekly planning view and expanded routine/occurrence management screens are implemented; registration UI and several other feature screens remain unimplemented. The backend adds task lifecycle APIs and migration `d7f6b8c102aa`; SQLite migration/API tests and a scoped PostgreSQL lifecycle integration test passed. Android secure storage and a live browser-to-local-backend smoke test remain unverified.
 
 The client uses Flutter/Dart standard UI/state facilities and one cross-platform HTTP dependency. It does not require a paid API, cloud provider, or AI service.
 
@@ -93,3 +93,13 @@ The current API list is not paginated; large histories need a separately scoped 
 ## Extension principles
 
 Keep AI, file storage, jobs, notifications, music, and hosting behind small provider-neutral boundaries when those features are approved. No provider is selected here. The core remains usable without paid inference. Persistent reminders will eventually need scheduling, retry/idempotency, delivery state, and device permission behavior; ordinary Web notifications must not be represented as guaranteed alarms. Local audio can remain independent from optional online music services.
+
+
+## Routine and weekly planning client increment
+
+The routine screen edits recurrence rules, weekdays, start/end dates and local wall-clock times using the authenticated account timezone. It supports rolling 14-day occurrence generation, persisted occurrence listing, and scheduled occurrence completion or skipping.
+
+The Planning tab calls `GET /planning/week` and displays seven daily schedules, free-time totals, scheduled task time, conflicts, unscheduled tasks and read-only rescheduling suggestions. Suggestions remain non-mutating until the user explicitly confirms an apply action. Supported task deadline changes go through the task reschedule API and lifecycle history; persisted routine-occurrence shifts update only that occurrence, not the recurring routine definition.
+
+Validated locally on 2026-12-22: Flutter analyze reported no issues, all 30 Flutter tests passed, and the Flutter Web production build succeeded. Backend regression validation passed 339 tests with 1 opt-in PostgreSQL test skipped. No live browser-to-backend smoke test or Android device test has been completed yet.
+

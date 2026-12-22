@@ -1,8 +1,8 @@
-# Ahead — Roadmap and Next Milestones
+﻿# Ahead â€” Roadmap and Next Milestones
 
 This roadmap stages delivery based on repository state; it does not remove the original MVP requirements. The original MVP includes a FastAPI backend, PostgreSQL persistence, a Flutter frontend and structured AI input. The working tree adds a Flutter task-management client and task lifecycle/analytics APIs. The daily planning workflow and structured AI input are not implemented. Structured AI input is a mandatory pre-release MVP milestone, not optional scope.
 
-## 1. Event PATCH and handover — committed and verified
+## 1. Event PATCH and handover â€” committed and verified
 
 - Merged-interval validation and rollback handling are implemented in the Event PATCH route.
 - Dedicated event tests preserve valid/omitted/null/invalid interval, persistence and rollback coverage.
@@ -20,14 +20,14 @@ This roadmap stages delivery based on repository state; it does not remove the o
 - Review API contracts, validation, isolation and failure/rollback behavior across resource routes.
 - Document supported configuration and actual runtime/test commands; add deployment practices only when deployment is chosen.
 
-## 3. Flutter foundation — implemented in working tree
+## 3. Flutter foundation â€” implemented in working tree
 
 - The Web/Android scaffold, API URL configuration, central HTTP client, in-memory bearer session, sign-in/authenticated shell, and initial task/event models/repositories are implemented in the current working tree.
 - Flutter Web authentication is memory-only; page reload requires sign-in. Android secure token persistence is not implemented.
 - Run `flutter analyze` and `flutter test` from `frontend/`; use the actual API and Web origins in local configuration.
 - The task lifecycle and management implementation is recorded in milestone 4; the daily planning workflow is the following client milestone.
 
-## 4. Task lifecycle and progress intelligence — implemented and PostgreSQL-verified on ahead_test
+## 4. Task lifecycle and progress intelligence â€” implemented and PostgreSQL-verified on ahead_test
 
 - The working tree adds user-owned categories, completion/cancellation timestamps, original/current deadlines, append-only status/reschedule history, soft deletion and authenticated category/history/analytics endpoints.
 - The Flutter task screen uses those APIs for current status counts, overdue tasks, category progress, weekly/monthly history and repeated-reschedule indicators.
@@ -48,7 +48,7 @@ This roadmap stages delivery based on repository state; it does not remove the o
 - Expose useful context, goals, resources and task associations in the client.
 - Keep links understandable and ensure deterministic insights explain their inputs.
 
-## 7. Structured AI input MVP requirement — mandatory before MVP release
+## 7. Structured AI input MVP requirement â€” mandatory before MVP release
 
 - Complete structured AI input after the first end-to-end daily workflow and before declaring the MVP ready for release.
 - Implement structured AI input through a defined workflow, with backend schema/business-rule validation, clarification for ambiguity and user confirmation where appropriate.
@@ -63,3 +63,12 @@ This roadmap stages delivery based on repository state; it does not remove the o
 ## After this milestone
 
 Event PATCH, handover, CORS, authorization, backend hardening, PostgreSQL migration/auth smoke verification, the initial Flutter foundation, and task lifecycle/progress implementation are complete or recorded as described above. The next client milestone is the authenticated daily planning workflow. Structured AI input must be implemented and verified before MVP release; its exact workflow requires product-owner confirmation.
+
+## 9. Routine scheduling and weekly planning — implemented and validated
+
+- Routine occurrence projection, persisted occurrence generation/status updates, conflict detection, and non-mutating reschedule proposals are connected to daily planning.
+- `GET /planning/week` produces a seven-day schedule and allocates each eligible task at most once across the week, excludes elapsed days from future allocation, and clips today's availability at the current instant.
+- Flutter routine management includes recurrence/date bounds and occurrence status controls; the authenticated shell includes a weekly planning view.
+- Validation: 339 backend tests passed, 1 opt-in PostgreSQL test skipped, Flutter analyze reported no issues, all 30 Flutter tests passed, and the Flutter Web production build succeeded.
+- Routine migrations `f2a4c6d8e901` and `a3b5c7d9e012` must be verified in the target database before deployment. No production database operations were performed during this validation.
+
